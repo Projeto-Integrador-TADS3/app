@@ -3,10 +3,12 @@ import { Stack } from "expo-router";
 import { HeroUINativeProvider } from "heroui-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Text } from "react-native";
 
 import { AppThemeProvider } from "@/contexts/app-theme-context";
 import { AuthProvider, useSession } from "@/contexts/auth-context";
+import { queryClient } from "@/lib/react-query";
 
 export const unstable_settings = {
   initialRouteName: "(drawer)",
@@ -45,16 +47,18 @@ function StackLayout() {
 
 export default function Layout() {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <KeyboardProvider>
-        <AuthProvider>
-          <AppThemeProvider>
-            <HeroUINativeProvider>
-              <StackLayout />
-            </HeroUINativeProvider>
-          </AppThemeProvider>
-        </AuthProvider>
-      </KeyboardProvider>
-    </GestureHandlerRootView>
+    <QueryClientProvider client={queryClient}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <KeyboardProvider>
+          <AuthProvider>
+            <AppThemeProvider>
+              <HeroUINativeProvider>
+                <StackLayout />
+              </HeroUINativeProvider>
+            </AppThemeProvider>
+          </AuthProvider>
+        </KeyboardProvider>
+      </GestureHandlerRootView>
+    </QueryClientProvider>
   );
 }
