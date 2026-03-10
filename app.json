@@ -12,6 +12,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "ios": {
+      "bundleIdentifier": "com.piapp.mobile"
+    },
+    "android": {
+      "package": "com.piapp.mobile"
     }
   }
 }
