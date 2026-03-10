@@ -11,6 +11,7 @@ import { withUniwind } from 'uniwind';
 import { useSession } from '@/contexts/auth-context';
 import { signInSchema, type SignInValues } from '@/lib/auth/schema';
 import { formatCPF } from '@/lib/utils/format-cpf';
+import { ApiError } from '@/services/api';
 
 const StyledIonicons = withUniwind(Ionicons);
 
@@ -18,8 +19,9 @@ const AnimatedView = Animated.createAnimatedComponent(View);
 
 export default function SignInScreen() {
   const router = useRouter();
-  const { signIn } = useSession();
+  const { signInWithCredentials } = useSession();
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [formData, setFormData] = useState<SignInValues>({
     cpf: '',
     password: '',
@@ -35,6 +37,9 @@ export default function SignInScreen() {
     if (errors.cpf) {
       setErrors({ ...errors, cpf: undefined });
     }
+    if (errorMessage) {
+      setErrorMessage(null);
+    }
   };
 
   const handlePasswordChange = (text: string) => {
@@ -43,6 +48,9 @@ export default function SignInScreen() {
     if (errors.password) {
       setErrors({ ...errors, password: undefined });
     }
+    if (errorMessage) {
+      setErrorMessage(null);
+    }
   };
 
   const validateForm = (): boolean => {
@@ -50,12 +58,12 @@ export default function SignInScreen() {
       signInSchema.parse(formData);
       setErrors({});
       return true;
-    } catch (error) {
-      if (error instanceof z.ZodError) {
+    } catch (err) {
+      if (err instanceof z.ZodError) {
         const fieldErrors: Partial<Record<keyof SignInValues, string>> = {};
-        error.errors.forEach((err) => {
-          const field = err.path[0] as keyof SignInValues;
-          fieldErrors[field] = err.message;
+        err.errors.forEach((errorItem) => {
+          const field = errorItem.path[0] as keyof SignInValues;
+          fieldErrors[field] = errorItem.message;
         });
         setErrors(fieldErrors);
       }
@@ -73,28 +81,14 @@ export default function SignInScreen() {
     }
 
     setIsLoading(true);
+    setErrorMessage(null);
 
     try {
-      // TODO: Replace with actual API call
-      // const response = await fetch('/api/auth/signin', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(formData),
-      // });
-      // const data = await response.json();
-
-      // Mock successful login for demo
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      // Mock session data
-      const sessionData = {
-        user: {
-          id: '1',
-          name: 'Usuário Demo',
-          cpf: formData.cpf,
-        },
-        token: 'mock-jwt-token',
-      };
+      // Call the API using the new auth layer
+      await signInWithCredentials({
+        cpf: formData.cpf,
+        password: formData.password,
+      });
 
       // Success animation
       setShowSuccessAnimation(true);
@@ -104,9 +98,8 @@ export default function SignInScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
 
-      // Store session and navigate
+      // Navigate to home
       setTimeout(() => {
-        signIn(sessionData);
         router.replace('/');
       }, 500);
 
@@ -115,6 +108,18 @@ export default function SignInScreen() {
       if (Platform.OS === 'ios') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       }
+
+      // Handle API errors
+      if (ApiError.isNetworkError(error)) {
+        setErrorMessage('Erro de conexão. Verifique sua internet.');
+      } else if (ApiError.isTimeoutError(error)) {
+        setErrorMessage('Tempo esgotado. Tente novamente.');
+      } else if (error instanceof ApiError) {
+        setErrorMessage(error.message || 'Erro ao fazer login. Tente novamente.');
+      } else {
+        setErrorMessage('Erro inesperado. Tente novamente.');
+      }
+
       console.error('Sign in error:', error);
     } finally {
       setIsLoading(false);
@@ -142,6 +147,21 @@ export default function SignInScreen() {
             </Text>
           </View>
 
+          {/* Error Message */}
+          {errorMessage && (
+            <View className="mb-6 bg-destructive/10 border border-destructive/30 rounded-lg p-4">
+              <View className="flex-row items-start gap-3">
+                <StyledIonicons
+                  name="alert-circle-outline"
+                  size={20}
+                  className="text-destructive mt-0.5"
+                  pointerEvents="none"
+                />
+                <Text className="flex-1 text-sm text-destructive">{errorMessage}</Text>
+              </View>
+            </View>
+          )}
+
           {/* Form */}
           <View className="gap-6 mb-8">
             {/* CPF Input */}
@@ -156,6 +176,7 @@ export default function SignInScreen() {
                   value={formData.cpf}
                   onChangeText={handleCPFChange}
                   className="pl-10"
+                  editable={!isLoading}
                 />
                 <StyledIonicons
                   name="person-outline"
@@ -178,6 +199,7 @@ export default function SignInScreen() {
                   value={formData.password}
                   onChangeText={handlePasswordChange}
                   className="pl-10 pr-10"
+                  editable={!isLoading}
                 />
                 <StyledIonicons
                   name="lock-closed-outline"
@@ -189,6 +211,7 @@ export default function SignInScreen() {
                   className="absolute right-3 top-1/2 -mt-2.5"
                   onPress={() => setIsPasswordVisible(!isPasswordVisible)}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  disabled={isLoading}
                 >
                   <StyledIonicons
                     name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'}

@@ -1,5 +1,9 @@
-import { useContext, createContext, type PropsWithChildren } from 'react';
+import { useContext, createContext, useCallback, useState, type PropsWithChildren } from 'react';
+import { useRouter } from 'expo-router';
+import { ApiError } from '@/services/api';
+import { signIn as apiSignIn, signOut as apiSignOut, type SignInRequest } from '@/services/api/auth';
 import { useStorageState } from '@/hooks/use-storage-state';
+import { tokenStorage } from '@/services/api/storage';
 
 export type Session = {
   user: {
@@ -11,16 +15,24 @@ export type Session = {
   refreshToken?: string;
 };
 
-const AuthContext = createContext<{
+type AuthContextValue = {
   signIn: (session: Session) => void;
-  signOut: () => void;
+  signInWithCredentials: (credentials: SignInRequest) => Promise<void>;
+  signOut: () => Promise<void>;
   session?: Session | null;
   isLoading: boolean;
-}>({
+  isAuthenticating: boolean;
+  error: string | null;
+};
+
+const AuthContext = createContext<AuthContextValue>({
   signIn: () => null,
-  signOut: () => null,
+  signInWithCredentials: async () => {},
+  signOut: async () => {},
   session: null,
   isLoading: false,
+  isAuthenticating: false,
+  error: null,
 });
 
 // This hook can be used to access the user session.
@@ -34,20 +46,101 @@ export function useSession() {
 }
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  const [[isLoading, session], setSession] = useStorageState('session');
+  const router = useRouter();
+  const [[isLoading, storedSession], setStoredSession] = useStorageState('session');
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Parse session from stored value
+  const session = storedSession ? (JSON.parse(storedSession) as Session) : null;
+
+  /**
+   * Sign in with credentials using the API
+   */
+  const signInWithCredentials = useCallback(async (credentials: SignInRequest) => {
+    setIsAuthenticating(true);
+    setError(null);
+
+    try {
+      const response = await apiSignIn(credentials);
+      const sessionData = response.data;
+
+      // Store tokens in secure storage
+      await tokenStorage.saveTokens({
+        accessToken: sessionData.token,
+        refreshToken: sessionData.refreshToken || '',
+      });
+
+      // Store session in regular storage for easy access
+      setStoredSession(JSON.stringify(sessionData));
+    } catch (err) {
+      const apiError = ApiError.fromAxiosError(err as any);
+      setError(apiError.message);
+      throw apiError;
+    } finally {
+      setIsAuthenticating(false);
+    }
+  }, [setStoredSession]);
+
+  /**
+   * Sign in with existing session data (e.g., from OAuth)
+   */
+  const signIn = useCallback((sessionData: Session) => {
+    setStoredSession(JSON.stringify(sessionData));
+
+    // Also store tokens if available
+    if (sessionData.token) {
+      tokenStorage.saveTokens({
+        accessToken: sessionData.token,
+        refreshToken: sessionData.refreshToken || '',
+      }).catch(console.error);
+    }
+  }, [setStoredSession]);
+
+  /**
+   * Sign out and clear all auth data
+   */
+  const signOut = useCallback(async () => {
+    setIsAuthenticating(true);
+    setError(null);
+
+    try {
+      // Call API signout endpoint if we have a session
+      if (session) {
+        try {
+          await apiSignOut();
+        } catch (err) {
+          // Ignore errors on signout - we still want to clear local data
+          console.warn('Signout API call failed:', err);
+        }
+      }
+
+      // Clear local storage
+      setStoredSession(null);
+      await tokenStorage.clearTokens();
+
+      // Navigate to sign-in page
+      router.replace('/sign-in');
+    } finally {
+      setIsAuthenticating(false);
+    }
+  }, [session, setStoredSession, router]);
+
+  // Auto-signout on 401 errors from token refresh
+  // Note: Token refresh and signout handling is done by the axios interceptor in client.ts
+  // When refresh fails, tokens are cleared and the app should navigate to sign-in
+  // This effect can be enhanced with an event emitter in the future
 
   return (
     <AuthContext.Provider
       value={{
-        signIn: (sessionData: Session) => {
-          // Perform sign-in logic here
-          setSession(JSON.stringify(sessionData));
-        },
-        signOut: () => {
-          setSession(null);
-        },
-        session: session ? JSON.parse(session) as Session : null,
+        signIn,
+        signInWithCredentials,
+        signOut,
+        session,
         isLoading,
+        isAuthenticating,
+        error,
       }}>
       {children}
     </AuthContext.Provider>
