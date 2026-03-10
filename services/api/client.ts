@@ -1,6 +1,7 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import type { ApiRequestConfig, ApiError, RequestOptions, HttpMethod } from './types';
 import { tokenStorage } from './storage';
+import { handleApiError } from './error-handler';
 
 // ============================================================================
 // Environment Configuration
@@ -102,10 +103,11 @@ const createApiClient = (): AxiosInstance => {
       const originalRequest = error.config as InternalAxiosRequestConfig & {
         _retry?: boolean;
         skipAuth?: boolean;
+        skipErrorHandler?: boolean;
       };
 
-      // Skip error handling for auth-skipped requests
-      if (originalRequest.skipAuth) {
+      // Skip error handling for auth-skipped requests or when explicitly requested
+      if (originalRequest.skipAuth || originalRequest.skipErrorHandler) {
         return Promise.reject(error);
       }
 
@@ -207,8 +209,16 @@ export async function request<T = unknown, TData = unknown, TParams = unknown>(
     ...options,
   };
 
-  const response = await apiClient.request(requestConfig);
-  return response.data as T;
+  try {
+    const response = await apiClient.request(requestConfig);
+    return response.data as T;
+  } catch (error) {
+    // Handle errors unless skipErrorHandler is set
+    if (!options.skipErrorHandler) {
+      throw new Error(handleApiError(error));
+    }
+    throw error;
+  }
 }
 
 /**

@@ -18,6 +18,9 @@ export { ApiError } from './types';
 // Re-export token storage
 export { tokenStorage } from './storage';
 
+// Re-export error handler
+export { getErrorMessage, handleApiError, hasErrorMessage, type ErrorHandlerConfig } from './error-handler';
+
 // Re-export API client and request helpers
 export {
   apiClient,

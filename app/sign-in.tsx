@@ -13,7 +13,6 @@ import { withUniwind } from 'uniwind';
 import { useSession } from '@/contexts/auth-context';
 import { signInSchema, type SignInValues } from '@/lib/auth/schema';
 import { formatCPF } from '@/lib/utils/format-cpf';
-import { ApiError } from '@/services/api';
 
 const StyledIonicons = withUniwind(Ionicons);
 const AnimatedView = Animated.createAnimatedComponent(View);
@@ -57,16 +56,8 @@ export default function SignInScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       }
 
-      const errorMessage =
-        ApiError.isNetworkError(error)
-          ? 'Erro de conexão. Verifique sua internet.'
-          : ApiError.isTimeoutError(error)
-            ? 'Tempo esgotado. Tente novamente.'
-            : error instanceof ApiError
-              ? error.message || 'Erro ao fazer login. Tente novamente.'
-              : 'Erro inesperado. Tente novamente.';
-
-      setError('root', { message: errorMessage });
+      const message = error instanceof Error ? error.message : 'Erro inesperado. Tente novamente.';
+      setError('root', { message });
       console.error('Sign in error:', error);
     }
   };
