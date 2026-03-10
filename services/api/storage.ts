@@ -1,5 +1,6 @@
 import { getStorageItemAsync, setStorageItemAsync } from '@/hooks/use-storage-state';
-import type { TokenPair, STORAGE_KEYS } from './types';
+import type { TokenPair } from './types';
+import { STORAGE_KEYS } from './types';
 
 /**
  * Secure storage service for managing authentication tokens.
