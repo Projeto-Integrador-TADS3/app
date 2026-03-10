@@ -164,7 +164,7 @@ export default function SignInScreen() {
                   pointerEvents="none"
                 />
               </View>
-              <Description>Digite seu CPF para acessar a conta</Description>
+              {!errors.cpf && <Description>Digite seu CPF para acessar a conta</Description>}
               {errors.cpf && <FieldError>{errors.cpf}</FieldError>}
             </TextField>
 
@@ -197,7 +197,7 @@ export default function SignInScreen() {
                   />
                 </Pressable>
               </View>
-              <Description>A senha deve ter pelo menos 6 caracteres</Description>
+              {!errors.password && <Description>A senha deve ter pelo menos 6 caracteres</Description>}
               {errors.password && <FieldError>{errors.password}</FieldError>}
             </TextField>
 
@@ -235,16 +235,6 @@ export default function SignInScreen() {
               <StyledIonicons name="checkmark-circle" size={100} className="text-green-500" />
             </AnimatedView>
           )}
-        </View>
-
-        {/* Footer */}
-        <View className="py-6 items-center">
-          <Text className="text-muted-foreground text-sm">
-            Não tem uma conta?{' '}
-            <Text className="text-primary font-semibold">
-              Criar conta
-            </Text>
-          </Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
