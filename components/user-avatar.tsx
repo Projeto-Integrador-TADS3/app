@@ -13,11 +13,6 @@ export function UserAvatar() {
     return null;
   }
 
-  // Format CPF for display
-  const formatCPF = (cpf: string) => {
-    return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
-  };
-
   return (
     <View className="p-4 border-b border-divider">
       <View className="flex-row items-center gap-3">
@@ -29,7 +24,7 @@ export function UserAvatar() {
             {session.user.name}
           </Text>
           <Text className="text-sm text-muted-foreground">
-            {formatCPF(session.user.cpf)}
+            {session.user.role === 'Engenheiro' ? 'Engenheiro' : session.user.role}
           </Text>
         </View>
       </View>
