@@ -5,7 +5,7 @@ import { mockAuth } from '@/services/auth/mock';
 import { useStorageState } from '@/hooks/use-storage-state';
 import { tokenStorage } from '@/services/api/storage';
 
-const USE_MOCK_AUTH = true;
+const USE_MOCK_AUTH = false;
 
 export type Session = {
   user: {
