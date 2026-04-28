@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   View,
   Text,
@@ -17,6 +17,7 @@ import * as Haptics from 'expo-haptics'
 import type { Equipment, CreateEquipmentDTO } from '@/services/equipment'
 import { ManufacturerSelect } from '@/components/manufacturer/manufacturer-select'
 import { PhotoPicker } from '@/components/equipment/photo-picker'
+import { RichTextEditor, type RichTextEditorRef } from '@/components/equipment/rich-text-editor'
 import { useUIStore } from '@/stores/ui-store'
 
 const StyledIonicons = withUniwind(Ionicons)
@@ -36,7 +37,7 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
   )
   const [model, setModel] = useState(initialData?.model ?? '')
   const [requirement, setRequirement] = useState(initialData?.requirement ?? '')
-  const [scope, setScope] = useState(initialData?.scope ?? '')
+  const scopeEditorRef = useRef<RichTextEditorRef>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const { clearPhotos, selectedPhotos } = useUIStore()
 
@@ -50,25 +51,28 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
     }
   }, [initialData, clearPhotos])
 
-  const validate = useCallback((): boolean => {
+  const validate = useCallback(async (): Promise<boolean> => {
     const newErrors: Record<string, string> = {}
     if (!name.trim()) newErrors.name = 'Nome é obrigatório'
     if (!manufacturerId) newErrors.manufacturerId = 'Fabricante é obrigatório'
     if (!model.trim()) newErrors.model = 'Modelo é obrigatório'
-    if (!scope.trim()) newErrors.scope = 'Escopo é obrigatório'
+    const scopeHTML = await scopeEditorRef.current?.getHTML() ?? ''
+    const scopeText = scopeHTML.replace(/<[^>]*>/g, '').trim()
+    if (!scopeText) newErrors.scope = 'Escopo é obrigatório'
     if (requirement.length > 40) newErrors.requirement = 'Máximo 40 caracteres'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
-  }, [name, manufacturerId, model, scope, requirement])
+  }, [name, manufacturerId, model, requirement])
 
-  const handleSubmit = () => {
-    if (!validate()) {
+  const handleSubmit = async () => {
+    if (!(await validate())) {
       if (Platform.OS === 'ios') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
       }
       return
     }
 
+    const scopeHTML = await scopeEditorRef.current?.getHTML() ?? ''
     const photos = selectedPhotos.map((uri, index) => ({
       uri,
       isPrimary: index === 0,
@@ -80,7 +84,7 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
       manufacturerId,
       model: model.trim(),
       requirement: requirement.trim(),
-      scope: scope.trim(),
+      scope: scopeHTML,
       photos,
     })
   }
@@ -203,26 +207,16 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
             )}
           </View>
 
-          {/* Scope (Rich Text placeholder) */}
+          {/* Scope (Rich Text Editor) */}
           <View className="gap-1.5">
             <Text className="text-sm font-medium text-foreground">
               Escopo técnico *
             </Text>
-            <TextInput
+            <RichTextEditor
+              ref={scopeEditorRef}
+              initialContent={initialData?.scope}
               placeholder="Descreva o escopo técnico do equipamento..."
-              placeholderTextColor={placeholderColor}
-              value={scope}
-              onChangeText={(v) => {
-                setScope(v)
-                clearError('scope')
-              }}
-              multiline
-              numberOfLines={6}
-              textAlignVertical="top"
-              className={cn(
-                'bg-card border rounded-lg px-4 py-3 text-foreground min-h-[120px]',
-                errors.scope ? 'border-destructive' : 'border-border',
-              )}
+              error={!!errors.scope}
             />
             {errors.scope && (
               <Text className="text-xs text-destructive">{errors.scope}</Text>

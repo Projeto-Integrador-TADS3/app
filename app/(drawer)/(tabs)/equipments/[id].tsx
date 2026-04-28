@@ -6,6 +6,7 @@ import { useThemeColor } from 'heroui-native'
 
 import { Container } from '@/components/container'
 import { EquipmentPhotos } from '@/components/equipment/equipment-photos'
+import { HtmlViewer } from '@/components/equipment/html-viewer'
 import { ServiceCard } from '@/components/service/service-card'
 import { useEquipment, useToggleEquipment } from '@/hooks/use-equipments'
 import { useServices } from '@/hooks/use-services'
@@ -133,7 +134,7 @@ export default function EquipmentDetailScreen() {
             <Text className="text-xs text-muted-foreground mb-1">
               Escopo técnico
             </Text>
-            <Text className="text-sm text-foreground">{equipment.scope}</Text>
+            <HtmlViewer html={equipment.scope} />
           </View>
         ) : null}
 
