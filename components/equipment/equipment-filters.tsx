@@ -1,5 +1,5 @@
 import { cn } from 'heroui-native'
-import { Text, TextInput, View, Pressable } from 'react-native'
+import { Text, TextInput, View, Pressable, useColorScheme } from 'react-native'
 import { withUniwind } from 'uniwind'
 import { Ionicons } from '@expo/vector-icons'
 
@@ -9,6 +9,8 @@ import { useManufacturers } from '@/hooks/use-manufacturers'
 const StyledIonicons = withUniwind(Ionicons)
 
 export function EquipmentFilters() {
+  const colorScheme = useColorScheme()
+  const placeholderColor = colorScheme === 'dark' ? '#888' : '#999'
   const {
     equipmentSearch,
     equipmentManufacturerFilter,
@@ -34,7 +36,7 @@ export function EquipmentFilters() {
         />
         <TextInput
           placeholder="Buscar equipamento..."
-          placeholderTextColor="#999"
+          placeholderTextColor={placeholderColor}
           value={equipmentSearch}
           onChangeText={setSearch}
           className="bg-card border border-border rounded-lg pl-9 pr-4 py-2.5 text-foreground"

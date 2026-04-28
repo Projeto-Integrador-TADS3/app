@@ -67,7 +67,7 @@ export function EquipmentCard({ equipment, onPress }: Props) {
               className={cn(
                 'text-xs font-medium',
                 equipment.isActive
-                  ? 'text-green-600'
+                  ? 'text-green-500'
                   : 'text-muted-foreground',
               )}
             >

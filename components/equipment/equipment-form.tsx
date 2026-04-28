@@ -7,6 +7,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  useColorScheme,
 } from 'react-native'
 import { cn } from 'heroui-native'
 import { withUniwind } from 'uniwind'
@@ -27,6 +28,8 @@ type Props = {
 }
 
 export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
+  const colorScheme = useColorScheme()
+  const placeholderColor = colorScheme === 'dark' ? '#888' : '#999'
   const [name, setName] = useState(initialData?.name ?? '')
   const [manufacturerId, setManufacturerId] = useState(
     initialData?.manufacturerId ?? '',
@@ -107,7 +110,7 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
             </Text>
             <TextInput
               placeholder="Ex: Torqueímetro Digital"
-              placeholderTextColor="#999"
+              placeholderTextColor={placeholderColor}
               value={name}
               onChangeText={(v) => {
                 setName(v)
@@ -146,7 +149,7 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
             </Text>
             <TextInput
               placeholder="Ex: TQ-500"
-              placeholderTextColor="#999"
+              placeholderTextColor={placeholderColor}
               value={model}
               onChangeText={(v) => {
                 setModel(v)
@@ -181,7 +184,7 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
             </View>
             <TextInput
               placeholder="Ex: Calibração anual obrigatória"
-              placeholderTextColor="#999"
+              placeholderTextColor={placeholderColor}
               value={requirement}
               onChangeText={(v) => {
                 setRequirement(v)
@@ -207,7 +210,7 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
             </Text>
             <TextInput
               placeholder="Descreva o escopo técnico do equipamento..."
-              placeholderTextColor="#999"
+              placeholderTextColor={placeholderColor}
               value={scope}
               onChangeText={(v) => {
                 setScope(v)

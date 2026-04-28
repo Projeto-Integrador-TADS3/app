@@ -107,7 +107,7 @@ export default function EquipmentDetailScreen() {
           >
             <Text
               className={`text-xs font-semibold ${
-                equipment.isActive ? 'text-green-600' : 'text-muted-foreground'
+                equipment.isActive ? 'text-green-500' : 'text-muted-foreground'
               }`}
             >
               {equipment.isActive ? 'Ativo' : 'Inativo'}

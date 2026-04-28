@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform, ScrollView } from 'react-native'
+import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform, ScrollView, useColorScheme } from 'react-native'
 import { cn } from 'heroui-native'
 import type { Service } from '@/services/equipment'
 import { applyCurrencyMask, parseCurrencyToCents } from '@/lib/format-currency'
@@ -23,6 +23,8 @@ type Props = {
 }
 
 export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
+  const colorScheme = useColorScheme()
+  const placeholderColor = colorScheme === 'dark' ? '#888' : '#999'
   const [form, setForm] = useState<ServiceFormData>({
     description: initialData?.description ?? '',
     type: initialData?.type ?? 'Interno',
@@ -89,7 +91,7 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
             </Text>
             <TextInput
               placeholder="Descrição do serviço"
-              placeholderTextColor="#999"
+              placeholderTextColor={placeholderColor}
               value={form.description}
               onChangeText={(v) => updateField('description', v)}
               className={cn(
@@ -147,7 +149,7 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
             </Text>
             <TextInput
               placeholder="0,00"
-              placeholderTextColor="#999"
+              placeholderTextColor={placeholderColor}
               value={form.price}
               onChangeText={(v) => updateField('price', applyCurrencyMask(v.replace(/[^\d]/g, '')))}
               keyboardType="number-pad"
@@ -168,7 +170,7 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
             </Text>
             <TextInput
               placeholder="Ex: 5"
-              placeholderTextColor="#999"
+              placeholderTextColor={placeholderColor}
               value={form.deadlineDays}
               onChangeText={(v) => updateField('deadlineDays', v.replace(/\D/g, ''))}
               keyboardType="number-pad"

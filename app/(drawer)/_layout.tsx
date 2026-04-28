@@ -12,10 +12,31 @@ import { UserAvatar } from "@/components/user-avatar";
 import { useSession } from "@/contexts/auth-context";
 
 function CustomDrawerContent(props: DrawerContentComponentProps) {
+  const { signOut } = useSession();
+  const router = useRouter();
+  const themeColorForeground = useThemeColor("foreground");
+
+  const handleSignOut = useCallback(() => {
+    if (Platform.OS === "ios") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    signOut();
+    router.replace("/sign-in");
+  }, [signOut, router]);
+
   return (
     <DrawerContentScrollView {...props}>
       <UserAvatar />
       <DrawerItemList {...props} />
+      <Pressable
+        onPress={handleSignOut}
+        className="flex-row items-center gap-3 px-4 py-3 mt-2 mx-3 rounded-lg bg-destructive/10"
+      >
+        <Ionicons name="log-out-outline" size={22} color={themeColorForeground} />
+        <Text style={{ color: themeColorForeground }} className="text-sm font-medium">
+          Sair
+        </Text>
+      </Pressable>
     </DrawerContentScrollView>
   );
 }
