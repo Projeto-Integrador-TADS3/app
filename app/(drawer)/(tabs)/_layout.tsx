@@ -10,16 +10,13 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        headerStyle: {
-          backgroundColor: themeColorBackground,
-        },
-        headerTintColor: themeColorForeground,
-        headerTitleStyle: {
-          color: themeColorForeground,
-          fontWeight: "600",
-        },
+        tabBarActiveTintColor: themeColorForeground,
         tabBarStyle: {
           backgroundColor: themeColorBackground,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: "500",
         },
       }}
     >
@@ -33,12 +30,18 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="equipments"
+        options={{
+          title: "Equipamentos",
+          tabBarIcon: ({ color, size }: { color: string; size: number }) => (
+            <Ionicons name="construct" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="two"
         options={{
-          title: "Explore",
-          tabBarIcon: ({ color, size }: { color: string; size: number }) => (
-            <Ionicons name="compass" size={size} color={color} />
-          ),
+          href: null,
         }}
       />
     </Tabs>

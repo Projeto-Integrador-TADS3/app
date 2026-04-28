@@ -12,6 +12,7 @@
     "web": "expo start --web"
   },
   "dependencies": {
+    "@10play/tentap-editor": "^1.0.1",
     "@expo/metro-runtime": "~55.0.6",
     "@expo/vector-icons": "^15.0.3",
     "@gorhom/bottom-sheet": "^5",
@@ -25,6 +26,8 @@
     "expo-constants": "~55.0.7",
     "expo-font": "~55.0.4",
     "expo-haptics": "~55.0.8",
+    "expo-image-manipulator": "~55.0.15",
+    "expo-image-picker": "~55.0.19",
     "expo-linking": "~55.0.7",
     "expo-network": "~55.0.8",
     "expo-router": "~55.0.2",
@@ -48,7 +51,8 @@
     "tailwind-variants": "^3.2.2",
     "tailwindcss": "^4.1.18",
     "uniwind": "^1.4.0",
-    "zod": "^3.24.1"
+    "zod": "^3.24.1",
+    "zustand": "^5.0.12"
   },
   "devDependencies": {
     "@types/node": "^24.10.0",

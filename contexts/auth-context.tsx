@@ -1,9 +1,11 @@
 import { useContext, createContext, useCallback, useState, type PropsWithChildren } from 'react';
 import { useRouter } from 'expo-router';
-import { ApiError } from '@/services/api';
 import { signIn as apiSignIn, signOut as apiSignOut, type SignInRequest } from '@/services/api/auth';
+import { mockAuth } from '@/services/auth/mock';
 import { useStorageState } from '@/hooks/use-storage-state';
 import { tokenStorage } from '@/services/api/storage';
+
+const USE_MOCK_AUTH = true;
 
 export type Session = {
   user: {
@@ -62,8 +64,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setError(null);
 
     try {
-      const response = await apiSignIn(credentials);
-      const sessionData = response.data;
+      let sessionData: Session;
+
+      if (USE_MOCK_AUTH) {
+        sessionData = await mockAuth.signIn(credentials);
+      } else {
+        const response = await apiSignIn(credentials);
+        sessionData = response.data;
+      }
 
       // Store tokens in secure storage
       await tokenStorage.saveTokens({
@@ -74,9 +82,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       // Store session in regular storage for easy access
       setStoredSession(JSON.stringify(sessionData));
     } catch (err) {
-      const apiError = ApiError.fromAxiosError(err as any);
-      setError(apiError.message);
-      throw apiError;
+      const message = err instanceof Error ? err.message : 'Erro inesperado';
+      setError(message);
+      throw err;
     } finally {
       setIsAuthenticating(false);
     }
@@ -108,7 +116,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
       // Call API signout endpoint if we have a session
       if (session) {
         try {
-          await apiSignOut();
+          if (USE_MOCK_AUTH) {
+            await mockAuth.signOut();
+          } else {
+            await apiSignOut();
+          }
         } catch (err) {
           // Ignore errors on signout - we still want to clear local data
           console.warn('Signout API call failed:', err);

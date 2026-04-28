@@ -1,0 +1,214 @@
+import { Alert, View, Text, Pressable, FlatList, ActivityIndicator } from 'react-native'
+import { useRouter, useLocalSearchParams, Stack } from 'expo-router'
+import { withUniwind } from 'uniwind'
+import { Ionicons } from '@expo/vector-icons'
+import { useThemeColor } from 'heroui-native'
+
+import { Container } from '@/components/container'
+import { EquipmentPhotos } from '@/components/equipment/equipment-photos'
+import { ServiceCard } from '@/components/service/service-card'
+import { useEquipment, useToggleEquipment } from '@/hooks/use-equipments'
+import { useServices } from '@/hooks/use-services'
+
+const StyledIonicons = withUniwind(Ionicons)
+
+export default function EquipmentDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const router = useRouter()
+  const themeColorForeground = useThemeColor('foreground')
+  const themeColorBackground = useThemeColor('background')
+
+  const { data: equipment, isLoading } = useEquipment(id)
+  const { data: services } = useServices(id)
+  const toggleMutation = useToggleEquipment()
+
+  const handleToggle = () => {
+    if (!equipment) return
+    Alert.alert(
+      equipment.isActive ? 'Desativar equipamento?' : 'Ativar equipamento?',
+      equipment.isActive
+        ? 'Equipamentos inativos não aparecem no catálogo ativo.'
+        : 'O equipamento voltará a aparecer no catálogo.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: equipment.isActive ? 'Desativar' : 'Ativar',
+          style: equipment.isActive ? 'destructive' : 'default',
+          onPress: () => toggleMutation.mutate(id),
+        },
+      ],
+    )
+  }
+
+  if (isLoading) {
+    return (
+      <Container>
+        <Stack.Screen
+          options={{
+            title: 'Equipamento',
+            headerShown: true,
+            headerTintColor: themeColorForeground,
+            headerStyle: { backgroundColor: themeColorBackground },
+          }}
+        />
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator size="large" />
+        </View>
+      </Container>
+    )
+  }
+
+  if (!equipment) {
+    return (
+      <Container>
+        <Stack.Screen
+          options={{
+            title: 'Equipamento',
+            headerShown: true,
+            headerTintColor: themeColorForeground,
+            headerStyle: { backgroundColor: themeColorBackground },
+          }}
+        />
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-muted-foreground">
+            Equipamento não encontrado
+          </Text>
+        </View>
+      </Container>
+    )
+  }
+
+  return (
+    <Container>
+      <Stack.Screen
+        options={{
+          title: equipment.name,
+          headerShown: true,
+          headerTintColor: themeColorForeground,
+          headerStyle: { backgroundColor: themeColorBackground },
+        }}
+      />
+      <View className="px-4 pt-4 gap-5">
+        {/* Header with status */}
+        <View className="flex-row items-center justify-between">
+          <View className="flex-1">
+            <Text className="text-2xl font-bold text-foreground">
+              {equipment.name}
+            </Text>
+            <Text className="text-sm text-muted-foreground">
+              {equipment.manufacturer?.name} - {equipment.model}
+            </Text>
+          </View>
+          <Pressable
+            onPress={handleToggle}
+            className={`px-3 py-1.5 rounded-full ${
+              equipment.isActive ? 'bg-green-500/15' : 'bg-muted'
+            }`}
+          >
+            <Text
+              className={`text-xs font-semibold ${
+                equipment.isActive ? 'text-green-600' : 'text-muted-foreground'
+              }`}
+            >
+              {equipment.isActive ? 'Ativo' : 'Inativo'}
+            </Text>
+          </Pressable>
+        </View>
+
+        {/* Requirement */}
+        {equipment.requirement ? (
+          <View className="bg-card border border-border rounded-lg p-3">
+            <Text className="text-xs text-muted-foreground mb-1">
+              Requisito
+            </Text>
+            <Text className="text-sm text-foreground">
+              {equipment.requirement}
+            </Text>
+          </View>
+        ) : null}
+
+        {/* Scope */}
+        {equipment.scope ? (
+          <View className="bg-card border border-border rounded-lg p-3">
+            <Text className="text-xs text-muted-foreground mb-1">
+              Escopo técnico
+            </Text>
+            <Text className="text-sm text-foreground">{equipment.scope}</Text>
+          </View>
+        ) : null}
+
+        {/* Photos */}
+        <EquipmentPhotos photos={equipment.photos} />
+
+        {/* Services */}
+        <View className="gap-3">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-lg font-semibold text-foreground">
+              Serviços ({services?.length ?? 0})
+            </Text>
+            <Pressable
+              onPress={() =>
+                router.push(`/equipments/${id}/services/new` as any)
+              }
+              className="bg-primary px-3 py-1.5 rounded-lg flex-row items-center gap-1"
+            >
+              <StyledIonicons
+                name="add"
+                size={16}
+                className="text-primary-foreground"
+              />
+              <Text className="text-primary-foreground font-semibold text-xs">
+                Serviço
+              </Text>
+            </Pressable>
+          </View>
+
+          {services && services.length > 0 ? (
+            <FlatList
+              data={services}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => (
+                <ServiceCard
+                  service={item}
+                  onPress={() =>
+                    router.push(
+                      `/equipments/${id}/services/${item.id}/edit` as any,
+                    )
+                  }
+                />
+              )}
+              scrollEnabled={false}
+              contentContainerStyle={{ gap: 8 }}
+            />
+          ) : (
+            <View className="items-center py-6 bg-muted/30 rounded-lg">
+              <StyledIonicons
+                name="briefcase-outline"
+                size={32}
+                className="text-muted-foreground"
+              />
+              <Text className="text-sm text-muted-foreground mt-2">
+                Nenhum serviço cadastrado para este equipamento
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {/* Edit button */}
+        <Pressable
+          onPress={() => router.push(`/equipments/${id}/edit` as any)}
+          className="bg-card border border-border rounded-xl py-3 items-center mb-8"
+        >
+          <View className="flex-row items-center gap-2">
+            <StyledIonicons
+              name="create-outline"
+              size={18}
+              className="text-primary"
+            />
+            <Text className="text-primary font-semibold">Editar Equipamento</Text>
+          </View>
+        </Pressable>
+      </View>
+    </Container>
+  )
+}

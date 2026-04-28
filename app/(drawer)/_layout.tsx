@@ -1,5 +1,5 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
-import { Link, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { Drawer } from "expo-router/drawer";
 import { DrawerContentComponentProps, DrawerContentScrollView, DrawerItemList } from "@react-navigation/drawer";
 import { useThemeColor } from "heroui-native";
@@ -22,7 +22,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
 
 function DrawerLayout() {
   const router = useRouter();
-  const { signOut, session } = useSession();
+  const { signOut } = useSession();
   const themeColorForeground = useThemeColor("foreground");
   const themeColorBackground = useThemeColor("background");
 
@@ -60,16 +60,7 @@ function DrawerLayout() {
         name="index"
         options={{
           headerTitle: "Home",
-          drawerLabel: ({ color, focused }) => (
-            <Text style={{ color: focused ? color : themeColorForeground }}>Home</Text>
-          ),
-          drawerIcon: ({ size, color, focused }) => (
-            <Ionicons
-              name="home-outline"
-              size={size}
-              color={focused ? color : themeColorForeground}
-            />
-          ),
+          drawerItemStyle: { display: "none" },
           headerRight: renderSignOutButton,
         }}
       />
@@ -78,22 +69,63 @@ function DrawerLayout() {
         options={{
           headerTitle: "Tabs",
           drawerLabel: ({ color, focused }) => (
-            <Text style={{ color: focused ? color : themeColorForeground }}>Tabs</Text>
+            <Text style={{ color: focused ? color : themeColorForeground }}>Equipamentos</Text>
           ),
           drawerIcon: ({ size, color, focused }) => (
-            <MaterialIcons
-              name="border-bottom"
+            <Ionicons
+              name="construct-outline"
               size={size}
               color={focused ? color : themeColorForeground}
             />
           ),
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable className="mr-4">
-                <Ionicons name="add-outline" size={24} color={themeColorForeground} />
-              </Pressable>
-            </Link>
+        }}
+      />
+      <Drawer.Screen
+        name="manufacturers"
+        options={{
+          headerTitle: "Fabricantes",
+          drawerLabel: ({ color, focused }) => (
+            <Text style={{ color: focused ? color : themeColorForeground }}>Fabricantes</Text>
           ),
+          drawerIcon: ({ size, color, focused }) => (
+            <Ionicons
+              name="business-outline"
+              size={size}
+              color={focused ? color : themeColorForeground}
+            />
+          ),
+        }}
+      />
+      <Drawer.Screen
+        name="equipments/new"
+        options={{
+          headerShown: true,
+          headerTitle: "Novo Equipamento",
+          drawerItemStyle: { display: "none" },
+        }}
+      />
+      <Drawer.Screen
+        name="equipments/[id]/edit"
+        options={{
+          headerShown: true,
+          headerTitle: "Editar Equipamento",
+          drawerItemStyle: { display: "none" },
+        }}
+      />
+      <Drawer.Screen
+        name="equipments/[id]/services/new"
+        options={{
+          headerShown: true,
+          headerTitle: "Novo Serviço",
+          drawerItemStyle: { display: "none" },
+        }}
+      />
+      <Drawer.Screen
+        name="equipments/[id]/services/[serviceId]/edit"
+        options={{
+          headerShown: true,
+          headerTitle: "Editar Serviço",
+          drawerItemStyle: { display: "none" },
         }}
       />
     </Drawer>
