@@ -2,7 +2,7 @@ import type { ManufacturerAdapter } from './adapter'
 import { mockManufacturerAdapter } from './mock'
 import { apiManufacturerAdapter } from './api'
 
-const USE_MOCK = true
+const USE_MOCK = false
 
 export const manufacturerAdapter: ManufacturerAdapter = USE_MOCK
   ? mockManufacturerAdapter

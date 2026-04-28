@@ -2,7 +2,7 @@ import type { ClientAdapter } from './adapter'
 import { mockClientAdapter } from './mock'
 import { apiClientAdapter } from './api'
 
-const USE_MOCK = true
+const USE_MOCK = false
 
 export const clientAdapter: ClientAdapter = USE_MOCK
   ? mockClientAdapter
