@@ -11,7 +11,9 @@ export type Session = {
   user: {
     id: string;
     name: string;
+    email: string;
     cpf: string;
+    role: string;
   };
   token: string;
   refreshToken?: string;
@@ -70,7 +72,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
         sessionData = await mockAuth.signIn(credentials);
       } else {
         const response = await apiSignIn(credentials);
-        sessionData = response.data;
+        // Map backend response to Session
+        sessionData = {
+          user: {
+            id: response.user.id,
+            name: response.user.name,
+            email: response.user.email,
+            cpf: response.user.cpf,
+            role: response.user.role,
+          },
+          token: response.token,
+          refreshToken: response.refreshToken,
+        };
       }
 
       // Store tokens in secure storage
