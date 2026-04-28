@@ -13,12 +13,18 @@ export default function EquipmentsLayout() {
         headerStyle: { backgroundColor: themeColorBackground },
       }}
     >
-      <Stack.Screen name="index" />
+      <Stack.Screen
+        name="index"
+        options={{
+          headerShown: false,
+        }}
+      />
       <Stack.Screen
         name="[id]"
         options={{
           headerShown: true,
           headerTitle: "Equipamento",
+          headerBackTitle: "Voltar",
         }}
       />
     </Stack>
