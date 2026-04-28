@@ -58,10 +58,11 @@ export function useCreateEquipment(
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (data: CreateEquipmentDTO) => equipmentAdapter.create(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: equipmentKeys.lists() })
-    },
     ...options,
+    onSuccess: async (...args) => {
+      await queryClient.invalidateQueries({ queryKey: equipmentKeys.lists() })
+      options?.onSuccess?.(...args)
+    },
   })
 }
 
@@ -76,11 +77,13 @@ export function useUpdateEquipment(
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateEquipmentDTO }) =>
       equipmentAdapter.update(id, data),
-    onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: equipmentKeys.detail(id) })
-      queryClient.invalidateQueries({ queryKey: equipmentKeys.lists() })
-    },
     ...options,
+    onSuccess: async (...args) => {
+      const [, { id }] = args
+      await queryClient.invalidateQueries({ queryKey: equipmentKeys.detail(id) })
+      await queryClient.invalidateQueries({ queryKey: equipmentKeys.lists() })
+      options?.onSuccess?.(...args)
+    },
   })
 }
 
@@ -90,10 +93,12 @@ export function useToggleEquipment(
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => equipmentAdapter.toggle(id),
-    onSuccess: (_, id) => {
-      queryClient.invalidateQueries({ queryKey: equipmentKeys.detail(id) })
-      queryClient.invalidateQueries({ queryKey: equipmentKeys.lists() })
-    },
     ...options,
+    onSuccess: async (...args) => {
+      const [, id] = args
+      await queryClient.invalidateQueries({ queryKey: equipmentKeys.detail(id) })
+      await queryClient.invalidateQueries({ queryKey: equipmentKeys.lists() })
+      options?.onSuccess?.(...args)
+    },
   })
 }

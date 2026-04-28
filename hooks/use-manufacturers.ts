@@ -27,9 +27,10 @@ export function useCreateManufacturer(
   return useMutation({
     mutationFn: (data: CreateManufacturerDTO) =>
       manufacturerAdapter.create(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: manufacturerKeys.lists() })
-    },
     ...options,
+    onSuccess: async (...args) => {
+      await queryClient.invalidateQueries({ queryKey: manufacturerKeys.lists() })
+      options?.onSuccess?.(...args)
+    },
   })
 }
