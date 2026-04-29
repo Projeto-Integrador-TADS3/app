@@ -1,4 +1,4 @@
-import { Alert, View, Text, Pressable, FlatList, ActivityIndicator, useColorScheme } from 'react-native'
+import { Alert, View, Text, Pressable, FlatList, ActivityIndicator } from 'react-native'
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router'
 import { withUniwind } from 'uniwind'
 import { Ionicons } from '@expo/vector-icons'
@@ -16,15 +16,8 @@ const StyledIonicons = withUniwind(Ionicons)
 export default function EquipmentDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
-  const colorScheme = useColorScheme()
-  const isDark = colorScheme === 'dark'
   const themeColorForeground = useThemeColor('foreground')
   const themeColorBackground = useThemeColor('background')
-
-  const cardBg = isDark ? '#1C1C1E' : '#ffffff'
-  const cardBorder = isDark ? '#374151' : '#e5e7eb'
-  const fg = isDark ? '#e5e5e5' : '#1a1a1a'
-  const muted = isDark ? '#9ca3af' : '#6b7280'
 
   const { data: equipment, isLoading } = useEquipment(id)
   const { data: services } = useServices(id)
@@ -78,7 +71,7 @@ export default function EquipmentDetailScreen() {
           }}
         />
         <View className="flex-1 items-center justify-center">
-          <Text style={{ color: muted }}>
+          <Text className="text-muted-foreground">
             Equipamento não encontrado
           </Text>
         </View>
@@ -100,10 +93,10 @@ export default function EquipmentDetailScreen() {
         {/* Header with status */}
         <View className="flex-row items-center justify-between">
           <View className="flex-1">
-            <Text className="text-2xl font-bold" style={{ color: fg }}>
+            <Text className="text-2xl font-bold text-foreground">
               {equipment.name}
             </Text>
-            <Text className="text-sm" style={{ color: muted }}>
+            <Text className="text-sm text-muted-foreground">
               {equipment.manufacturer?.name} - {equipment.model}
             </Text>
           </View>
@@ -125,11 +118,11 @@ export default function EquipmentDetailScreen() {
 
         {/* Requirement */}
         {equipment.requirement ? (
-          <View style={{ backgroundColor: cardBg, borderWidth: 1, borderColor: cardBorder, borderRadius: 8, padding: 12 }}>
-            <Text className="text-xs mb-1" style={{ color: muted }}>
+          <View className="bg-card border border-border rounded-lg p-3">
+            <Text className="text-xs text-muted-foreground mb-1">
               Requisito
             </Text>
-            <Text className="text-sm" style={{ color: fg }}>
+            <Text className="text-sm text-foreground">
               {equipment.requirement}
             </Text>
           </View>
@@ -137,8 +130,8 @@ export default function EquipmentDetailScreen() {
 
         {/* Scope */}
         {equipment.scope ? (
-          <View style={{ backgroundColor: cardBg, borderWidth: 1, borderColor: cardBorder, borderRadius: 8, padding: 12 }}>
-            <Text className="text-xs mb-1" style={{ color: muted }}>
+          <View className="bg-card border border-border rounded-lg p-3">
+            <Text className="text-xs text-muted-foreground mb-1">
               Escopo técnico
             </Text>
             <HtmlViewer html={equipment.scope} />
@@ -151,7 +144,7 @@ export default function EquipmentDetailScreen() {
         {/* Services */}
         <View className="gap-3">
           <View className="flex-row items-center justify-between">
-            <Text className="text-lg font-semibold" style={{ color: fg }}>
+            <Text className="text-lg font-semibold text-foreground">
               Serviços ({services?.length ?? 0})
             </Text>
             <Pressable
@@ -160,12 +153,12 @@ export default function EquipmentDetailScreen() {
               }
               className="bg-primary px-3 py-1.5 rounded-lg flex-row items-center gap-1"
             >
-              <Ionicons
+              <StyledIonicons
                 name="add"
                 size={16}
-                color="#ffffff"
+                className="text-primary-foreground"
               />
-              <Text className="font-semibold text-xs" style={{ color: '#ffffff' }}>
+              <Text className="text-primary-foreground font-semibold text-xs">
                 Serviço
               </Text>
             </Pressable>
@@ -189,13 +182,13 @@ export default function EquipmentDetailScreen() {
               contentContainerStyle={{ gap: 8 }}
             />
           ) : (
-            <View className="items-center py-6 rounded-lg" style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' }}>
+            <View className="items-center py-6 bg-muted/30 rounded-lg">
               <StyledIonicons
                 name="briefcase-outline"
                 size={32}
                 className="text-muted-foreground"
               />
-              <Text className="text-sm mt-2" style={{ color: muted }}>
+              <Text className="text-sm text-muted-foreground mt-2">
                 Nenhum serviço cadastrado para este equipamento
               </Text>
             </View>
@@ -205,7 +198,7 @@ export default function EquipmentDetailScreen() {
         {/* Edit button */}
         <Pressable
           onPress={() => router.push(`/equipments/${id}/edit` as any)}
-          style={{ backgroundColor: cardBg, borderWidth: 1, borderColor: cardBorder, borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginBottom: 32 }}
+          className="bg-card border border-border rounded-xl py-3 items-center mb-8"
         >
           <View className="flex-row items-center gap-2">
             <StyledIonicons
@@ -213,7 +206,7 @@ export default function EquipmentDetailScreen() {
               size={18}
               className="text-primary"
             />
-            <Text style={{ color: '#3b82f6' }} className="font-semibold">Editar Equipamento</Text>
+            <Text className="text-primary font-semibold">Editar Equipamento</Text>
           </View>
         </Pressable>
       </View>

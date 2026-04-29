@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform, ScrollView, useColorScheme } from 'react-native'
+import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform, ScrollView } from 'react-native'
 import { cn } from 'heroui-native'
 import type { Service } from '@/services/equipment'
 import { applyCurrencyMask, parseCurrencyToCents } from '@/lib/format-currency'
@@ -23,12 +23,6 @@ type Props = {
 }
 
 export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
-  const colorScheme = useColorScheme()
-  const isDark = colorScheme === 'dark'
-  const placeholderColor = isDark ? '#888' : '#999'
-  const borderColor = isDark ? '#374151' : '#e5e7eb'
-  const inputBg = isDark ? '#1C1C1E' : '#ffffff'
-
   const [form, setForm] = useState<ServiceFormData>({
     description: initialData?.description ?? '',
     type: initialData?.type ?? 'Interno',
@@ -81,17 +75,6 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
     }
   }
 
-  const inputStyle = (hasError: boolean) => ({
-    backgroundColor: inputBg,
-    borderWidth: 1,
-    borderColor: hasError ? '#ef4444' : borderColor,
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    color: isDark ? '#e5e5e5' : '#1a1a1a',
-    fontSize: 14,
-  })
-
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -106,10 +89,13 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
             </Text>
             <TextInput
               placeholder="Descrição do serviço"
-              placeholderTextColor={placeholderColor}
+              placeholderTextColor="#999"
               value={form.description}
               onChangeText={(v) => updateField('description', v)}
-              style={inputStyle(!!errors.description)}
+              className={cn(
+                'bg-card border rounded-lg px-4 py-3 text-foreground',
+                errors.description ? 'border-destructive' : 'border-border',
+              )}
               multiline
               numberOfLines={3}
             />
@@ -131,30 +117,22 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
                   <Pressable
                     key={t}
                     onPress={() => updateField('type', t)}
-                    style={{
-                      flex: 1,
-                      paddingVertical: 12,
-                      borderRadius: 8,
-                      borderWidth: 1,
-                      alignItems: 'center',
-                      backgroundColor: isSelected
-                        ? isDark
-                          ? (isInterno ? 'rgba(59,130,246,0.15)' : 'rgba(234,179,8,0.15)')
-                          : (isInterno ? 'rgba(59,130,246,0.1)' : 'rgba(234,179,8,0.1)')
-                        : inputBg,
-                      borderColor: isSelected
-                        ? (isInterno ? '#3b82f6' : '#eab308')
-                        : borderColor,
-                    }}
+                    className={cn(
+                      'flex-1 py-3 rounded-lg border items-center',
+                      isSelected
+                        ? isInterno
+                          ? 'bg-primary/10 border-primary'
+                          : 'bg-warning/10 border-warning'
+                        : 'bg-card border-border',
+                    )}
                   >
                     <Text
-                      style={{
-                        fontSize: 14,
-                        fontWeight: '500',
-                        color: isSelected
-                          ? (isInterno ? '#3b82f6' : '#eab308')
-                          : (isDark ? '#9ca3af' : '#6b7280'),
-                      }}
+                      className={cn(
+                        'text-sm font-medium',
+                        isSelected
+                          ? isInterno ? 'text-primary' : 'text-warning'
+                          : 'text-muted-foreground',
+                      )}
                     >
                       {t}
                     </Text>
@@ -171,11 +149,14 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
             </Text>
             <TextInput
               placeholder="0,00"
-              placeholderTextColor={placeholderColor}
+              placeholderTextColor="#999"
               value={form.price}
               onChangeText={(v) => updateField('price', applyCurrencyMask(v.replace(/[^\d]/g, '')))}
               keyboardType="number-pad"
-              style={inputStyle(!!errors.price)}
+              className={cn(
+                'bg-card border rounded-lg px-4 py-3 text-foreground',
+                errors.price ? 'border-destructive' : 'border-border',
+              )}
             />
             {errors.price && (
               <Text className="text-xs text-destructive">{errors.price}</Text>
@@ -189,11 +170,14 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
             </Text>
             <TextInput
               placeholder="Ex: 5"
-              placeholderTextColor={placeholderColor}
+              placeholderTextColor="#999"
               value={form.deadlineDays}
               onChangeText={(v) => updateField('deadlineDays', v.replace(/\D/g, ''))}
               keyboardType="number-pad"
-              style={inputStyle(!!errors.deadlineDays)}
+              className={cn(
+                'bg-card border rounded-lg px-4 py-3 text-foreground',
+                errors.deadlineDays ? 'border-destructive' : 'border-border',
+              )}
             />
             {errors.deadlineDays && (
               <Text className="text-xs text-destructive">
@@ -207,12 +191,11 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
             onPress={handleSubmit}
             disabled={isSubmitting}
             className={cn(
-              'py-4 rounded-xl items-center justify-center mt-2 mb-6',
+              'bg-primary py-4 rounded-xl items-center justify-center mt-2 mb-8',
               isSubmitting && 'opacity-50',
             )}
-            style={{ backgroundColor: '#3b82f6' }}
           >
-            <Text className="text-white font-semibold text-base">
+            <Text className="text-primary-foreground font-semibold text-base">
               {isSubmitting ? 'Salvando...' : 'Salvar Serviço'}
             </Text>
           </Pressable>

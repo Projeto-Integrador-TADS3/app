@@ -7,7 +7,6 @@ import React, { useCallback } from "react";
 import { Platform, Pressable, Text } from "react-native";
 import * as Haptics from "expo-haptics";
 
-import { ThemeToggle } from "@/components/theme-toggle";
 import { UserAvatar } from "@/components/user-avatar";
 import { useSession } from "@/contexts/auth-context";
 
@@ -47,8 +46,6 @@ function DrawerLayout() {
   const themeColorForeground = useThemeColor("foreground");
   const themeColorBackground = useThemeColor("background");
 
-  const renderThemeToggle = useCallback(() => <ThemeToggle />, []);
-
   const handleSignOut = useCallback(() => {
     if (Platform.OS === "ios") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -79,7 +76,6 @@ function DrawerLayout() {
           fontWeight: "600",
           color: themeColorForeground,
         },
-        headerRight: renderThemeToggle,
         drawerStyle: { backgroundColor: themeColorBackground },
         drawerActiveTintColor: themeColorForeground,
         drawerInactiveTintColor: themeColorForeground,

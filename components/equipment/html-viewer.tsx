@@ -1,5 +1,4 @@
 import { useState, useCallback } from 'react'
-import { useColorScheme } from 'react-native'
 import WebView from 'react-native-webview'
 
 type Props = {
@@ -7,8 +6,6 @@ type Props = {
 }
 
 export function HtmlViewer({ html }: Props) {
-  const colorScheme = useColorScheme()
-  const isDark = colorScheme === 'dark'
   const [contentHeight, setContentHeight] = useState(44)
 
   const styledHtml = `
@@ -22,7 +19,7 @@ export function HtmlViewer({ html }: Props) {
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
           font-size: 14px;
           line-height: 1.5;
-          color: ${isDark ? '#e5e5e5' : '#1a1a1a'};
+          color: #1a1a1a;
           background-color: transparent;
         }
         p { margin-bottom: 8px; }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { View, Text, TextInput, Pressable, Modal, useColorScheme } from 'react-native'
+import { View, Text, TextInput, Pressable, Modal } from 'react-native'
 import { withUniwind } from 'uniwind'
 import { Ionicons } from '@expo/vector-icons'
 
@@ -9,8 +9,6 @@ import { useCreateManufacturer } from '@/hooks/use-manufacturers'
 const StyledIonicons = withUniwind(Ionicons)
 
 export function CreateManufacturerModal() {
-  const colorScheme = useColorScheme()
-  const placeholderColor = colorScheme === 'dark' ? '#888' : '#999'
   const { isCreateManufacturerOpen, closeCreateManufacturer } = useUIStore()
   const [name, setName] = useState('')
   const [error, setError] = useState('')
@@ -67,7 +65,7 @@ export function CreateManufacturerModal() {
           <View className="gap-1.5">
             <TextInput
               placeholder="Nome do fabricante"
-              placeholderTextColor={placeholderColor}
+              placeholderTextColor="#999"
               value={name}
               onChangeText={(v) => {
                 setName(v)

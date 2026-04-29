@@ -1,5 +1,5 @@
 import { forwardRef, useImperativeHandle } from 'react'
-import { View, useColorScheme, StyleSheet } from 'react-native'
+import { View, StyleSheet } from 'react-native'
 import {
   RichText,
   Toolbar,
@@ -7,8 +7,6 @@ import {
   TenTapStartKit,
   CoreBridge,
   PlaceholderBridge,
-  darkEditorTheme,
-  darkEditorCss,
 } from '@10play/tentap-editor'
 
 export type RichTextEditorRef = {
@@ -39,25 +37,14 @@ const lightCss = `
   }
 `
 
-const darkToolbarCss = `
-  .toolbar { background-color: #1C1C1E !important; }
-  .toolbar-icon { color: #e5e5e5 !important; fill: #e5e5e5 !important; }
-  .toolbar-icon.active { color: #3b82f6 !important; fill: #3b82f6 !important; }
-  .toolbar-separator { background-color: #374151 !important; }
-`
-
 export const RichTextEditor = forwardRef<RichTextEditorRef, Props>(
   ({ initialContent, placeholder, error }, ref) => {
-    const colorScheme = useColorScheme()
-    const isDark = colorScheme === 'dark'
-
     const editor = useEditorBridge({
       initialContent: initialContent || '<p></p>',
       avoidIosKeyboard: true,
-      theme: isDark ? darkEditorTheme : undefined,
       bridgeExtensions: [
         ...TenTapStartKit,
-        CoreBridge.configureCSS(isDark ? darkEditorCss + darkToolbarCss : lightCss),
+        CoreBridge.configureCSS(lightCss),
         PlaceholderBridge.configureExtension({
           placeholder: placeholder || '',
         }),
@@ -71,7 +58,6 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, Props>(
     return (
       <View style={[
         styles.container,
-        isDark && styles.containerDark,
         error && styles.containerError,
       ]}>
         <RichText editor={editor} style={styles.richText} />
@@ -88,10 +74,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     overflow: 'hidden',
     backgroundColor: '#ffffff',
-  },
-  containerDark: {
-    borderColor: '#374151',
-    backgroundColor: '#1C1C1E',
   },
   containerError: {
     borderColor: '#ef4444',

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { View, Text, TextInput, Pressable, FlatList, useColorScheme } from 'react-native'
+import { View, Text, TextInput, Pressable, FlatList } from 'react-native'
 import { cn } from 'heroui-native'
 import { withUniwind } from 'uniwind'
 import { Ionicons } from '@expo/vector-icons'
@@ -16,8 +16,6 @@ type Props = {
 }
 
 export function ManufacturerSelect({ value, onChange }: Props) {
-  const colorScheme = useColorScheme()
-  const placeholderColor = colorScheme === 'dark' ? '#888' : '#999'
   const [search, setSearch] = useState('')
   const [isOpen, setIsOpen] = useState(false)
   const { data: manufacturers } = useManufacturers()
@@ -58,7 +56,7 @@ export function ManufacturerSelect({ value, onChange }: Props) {
           <View className="px-3 py-2 border-b border-border">
             <TextInput
               placeholder="Buscar fabricante..."
-              placeholderTextColor={placeholderColor}
+              placeholderTextColor="#999"
               value={search}
               onChangeText={setSearch}
               className="text-sm text-foreground py-1"

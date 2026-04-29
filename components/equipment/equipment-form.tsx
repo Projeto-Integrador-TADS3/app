@@ -7,7 +7,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  useColorScheme,
 } from 'react-native'
 import { cn } from 'heroui-native'
 import { withUniwind } from 'uniwind'
@@ -29,8 +28,6 @@ type Props = {
 }
 
 export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
-  const colorScheme = useColorScheme()
-  const placeholderColor = colorScheme === 'dark' ? '#888' : '#999'
   const [name, setName] = useState(initialData?.name ?? '')
   const [manufacturerId, setManufacturerId] = useState(
     initialData?.manufacturerId ?? '',
@@ -114,7 +111,7 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
             </Text>
             <TextInput
               placeholder="Ex: Torqueímetro Digital"
-              placeholderTextColor={placeholderColor}
+              placeholderTextColor="#999"
               value={name}
               onChangeText={(v) => {
                 setName(v)
@@ -153,7 +150,7 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
             </Text>
             <TextInput
               placeholder="Ex: TQ-500"
-              placeholderTextColor={placeholderColor}
+              placeholderTextColor="#999"
               value={model}
               onChangeText={(v) => {
                 setModel(v)
@@ -188,7 +185,7 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
             </View>
             <TextInput
               placeholder="Ex: Calibração anual obrigatória"
-              placeholderTextColor={placeholderColor}
+              placeholderTextColor="#999"
               value={requirement}
               onChangeText={(v) => {
                 setRequirement(v)
@@ -230,26 +227,20 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
           <Pressable
             onPress={handleSubmit}
             disabled={isSubmitting}
-            style={{
-              backgroundColor: '#3b82f6',
-              paddingVertical: 16,
-              borderRadius: 12,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginTop: 8,
-              marginBottom: 32,
-              opacity: isSubmitting ? 0.5 : 1,
-            }}
+            className={cn(
+              'bg-primary py-4 rounded-xl items-center justify-center mt-2 mb-8',
+              isSubmitting && 'opacity-50',
+            )}
           >
             <View className="flex-row items-center gap-2">
               {isSubmitting && (
                 <StyledIonicons
                   name="reload-outline"
                   size={18}
-                  color="#ffffff"
+                  className="text-primary-foreground"
                 />
               )}
-              <Text className="font-semibold text-base" style={{ color: '#ffffff' }}>
+              <Text className="text-primary-foreground font-semibold text-base">
                 {isSubmitting
                   ? 'Salvando...'
                   : initialData

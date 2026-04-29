@@ -1,4 +1,5 @@
-import { Pressable, Text, View, useColorScheme } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
+import { cn } from 'heroui-native'
 import { withUniwind } from 'uniwind'
 import { Ionicons } from '@expo/vector-icons'
 
@@ -14,44 +15,35 @@ type Props = {
 
 export function ServiceCard({ service, onPress }: Props) {
   const isInterno = service.type === 'Interno'
-  const colorScheme = useColorScheme()
-  const isDark = colorScheme === 'dark'
-
-  const cardBg = isDark ? '#1C1C1E' : '#ffffff'
-  const cardBorder = isDark ? '#374151' : '#e5e7eb'
-  const fg = isDark ? '#e5e5e5' : '#1a1a1a'
-  const muted = isDark ? '#9ca3af' : '#6b7280'
 
   return (
     <Pressable
       onPress={onPress}
-      style={{ backgroundColor: cardBg, borderWidth: 1, borderColor: cardBorder, borderRadius: 12, padding: 16, gap: 8 }}
+      className="bg-card border border-border rounded-xl p-4 gap-2"
     >
-      <Text className="text-sm font-medium" style={{ color: fg }} numberOfLines={2}>
+      <Text className="text-sm font-medium text-foreground" numberOfLines={2}>
         {service.description}
       </Text>
       <View className="flex-row items-center gap-3">
         {/* Type badge */}
         <View
-          style={{
-            paddingHorizontal: 10,
-            paddingVertical: 2,
-            borderRadius: 999,
-            backgroundColor: isInterno
-              ? (isDark ? 'rgba(59,130,246,0.15)' : 'rgba(59,130,246,0.1)')
-              : (isDark ? 'rgba(234,179,8,0.15)' : 'rgba(234,179,8,0.1)'),
-          }}
+          className={cn(
+            'px-2.5 py-0.5 rounded-full',
+            isInterno ? 'bg-primary/10' : 'bg-warning/10',
+          )}
         >
           <Text
-            className="text-xs font-semibold"
-            style={{ color: isInterno ? '#3b82f6' : '#eab308' }}
+            className={cn(
+              'text-xs font-semibold',
+              isInterno ? 'text-primary' : 'text-warning',
+            )}
           >
             {service.type}
           </Text>
         </View>
 
         {/* Price */}
-        <Text className="text-sm font-bold" style={{ color: fg }}>
+        <Text className="text-sm font-bold text-foreground">
           {formatCurrency(service.price)}
         </Text>
 
@@ -62,7 +54,7 @@ export function ServiceCard({ service, onPress }: Props) {
             size={14}
             className="text-muted-foreground"
           />
-          <Text className="text-xs" style={{ color: muted }}>
+          <Text className="text-xs text-muted-foreground">
             {service.deadlineDays} dia{service.deadlineDays !== 1 ? 's' : ''}
           </Text>
         </View>
