@@ -6,6 +6,7 @@ import {
   type UseMutationOptions,
 } from '@tanstack/react-query'
 import { serviceAdapter } from '@/services/service'
+import { equipmentKeys } from '@/hooks/use-equipments'
 import type { Service, CreateServiceDTO, UpdateServiceDTO } from '@/services/equipment/types'
 
 export const serviceKeys = {
@@ -42,12 +43,14 @@ export function useCreateService(
   return useMutation({
     mutationFn: ({ equipmentId, data }) =>
       serviceAdapter.create(equipmentId, data),
-    onSuccess: (_, { equipmentId }) => {
-      queryClient.invalidateQueries({
-        queryKey: serviceKeys.byEquipment(equipmentId),
-      })
-    },
     ...options,
+    onSuccess: async (...args) => {
+      const [, { equipmentId }] = args
+      await queryClient.invalidateQueries({ queryKey: serviceKeys.byEquipment(equipmentId) })
+      await queryClient.invalidateQueries({ queryKey: equipmentKeys.detail(equipmentId) })
+      await queryClient.invalidateQueries({ queryKey: equipmentKeys.lists() })
+      options?.onSuccess?.(...args)
+    },
   })
 }
 
@@ -61,11 +64,13 @@ export function useUpdateService(
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, data }) => serviceAdapter.update(id, data),
-    onSuccess: (_, { equipmentId }) => {
-      queryClient.invalidateQueries({
-        queryKey: serviceKeys.byEquipment(equipmentId),
-      })
-    },
     ...options,
+    onSuccess: async (...args) => {
+      const [, { equipmentId }] = args
+      await queryClient.invalidateQueries({ queryKey: serviceKeys.byEquipment(equipmentId) })
+      await queryClient.invalidateQueries({ queryKey: equipmentKeys.detail(equipmentId) })
+      await queryClient.invalidateQueries({ queryKey: equipmentKeys.lists() })
+      options?.onSuccess?.(...args)
+    },
   })
 }
