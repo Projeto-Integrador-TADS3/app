@@ -149,7 +149,6 @@ function DrawerLayout() {
         options={{
           headerShown: true,
           headerTitle: "Novo Serviço",
-          headerLeft: renderBackButton,
           drawerItemStyle: { display: "none" },
         }}
       />
@@ -158,7 +157,6 @@ function DrawerLayout() {
         options={{
           headerShown: true,
           headerTitle: "Editar Serviço",
-          headerLeft: renderBackButton,
           drawerItemStyle: { display: "none" },
         }}
       />

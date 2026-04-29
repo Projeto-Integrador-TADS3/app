@@ -230,20 +230,26 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
           <Pressable
             onPress={handleSubmit}
             disabled={isSubmitting}
-            className={cn(
-              'bg-primary py-4 rounded-xl items-center justify-center mt-2 mb-8',
-              isSubmitting && 'opacity-50',
-            )}
+            style={{
+              backgroundColor: '#3b82f6',
+              paddingVertical: 16,
+              borderRadius: 12,
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginTop: 8,
+              marginBottom: 32,
+              opacity: isSubmitting ? 0.5 : 1,
+            }}
           >
             <View className="flex-row items-center gap-2">
               {isSubmitting && (
                 <StyledIonicons
                   name="reload-outline"
                   size={18}
-                  className="text-primary-foreground"
+                  color="#ffffff"
                 />
               )}
-              <Text className="text-primary-foreground font-semibold text-base">
+              <Text className="font-semibold text-base" style={{ color: '#ffffff' }}>
                 {isSubmitting
                   ? 'Salvando...'
                   : initialData
