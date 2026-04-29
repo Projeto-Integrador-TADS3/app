@@ -1,15 +1,19 @@
 import { useContext, createContext, useCallback, useState, type PropsWithChildren } from 'react';
 import { useRouter } from 'expo-router';
-import { ApiError } from '@/services/api';
 import { signIn as apiSignIn, signOut as apiSignOut, type SignInRequest } from '@/services/api/auth';
+import { mockAuth } from '@/services/auth/mock';
 import { useStorageState } from '@/hooks/use-storage-state';
 import { tokenStorage } from '@/services/api/storage';
+
+const USE_MOCK_AUTH = false;
 
 export type Session = {
   user: {
     id: string;
     name: string;
+    email: string;
     cpf: string;
+    role: string;
   };
   token: string;
   refreshToken?: string;
@@ -62,8 +66,25 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setError(null);
 
     try {
-      const response = await apiSignIn(credentials);
-      const sessionData = response.data;
+      let sessionData: Session;
+
+      if (USE_MOCK_AUTH) {
+        sessionData = await mockAuth.signIn(credentials);
+      } else {
+        const response = await apiSignIn(credentials);
+        // Map backend response to Session
+        sessionData = {
+          user: {
+            id: response.user.id,
+            name: response.user.name,
+            email: response.user.email,
+            cpf: response.user.cpf,
+            role: response.user.role,
+          },
+          token: response.token,
+          refreshToken: response.refreshToken,
+        };
+      }
 
       // Store tokens in secure storage
       await tokenStorage.saveTokens({
@@ -74,9 +95,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       // Store session in regular storage for easy access
       setStoredSession(JSON.stringify(sessionData));
     } catch (err) {
-      const apiError = ApiError.fromAxiosError(err as any);
-      setError(apiError.message);
-      throw apiError;
+      const message = err instanceof Error ? err.message : 'Erro inesperado';
+      setError(message);
+      throw err;
     } finally {
       setIsAuthenticating(false);
     }
@@ -108,7 +129,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
       // Call API signout endpoint if we have a session
       if (session) {
         try {
-          await apiSignOut();
+          if (USE_MOCK_AUTH) {
+            await mockAuth.signOut();
+          } else {
+            await apiSignOut();
+          }
         } catch (err) {
           // Ignore errors on signout - we still want to clear local data
           console.warn('Signout API call failed:', err);

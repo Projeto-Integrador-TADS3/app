@@ -1,5 +1,3 @@
-import type { Session } from '@/contexts/auth-context';
-import type { ApiResponse, TokenPair } from './types';
 import { post } from './client';
 
 // ============================================================================
@@ -13,29 +11,28 @@ export interface SignInRequest {
 
 export interface SignUpRequest {
   name: string;
-  cpf: string;
   email: string;
+  cpf: string;
   password: string;
+  confirmPassword: string;
 }
 
-export interface SignInResponse extends Session {}
+// Backend response for login
+export interface LoginResponse {
+  token: string;
+  refreshToken: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    cpf: string;
+  };
+  expiresIn: number;
+}
 
 export interface RefreshTokenRequest {
   refreshToken: string;
-}
-
-export interface ForgotPasswordRequest {
-  cpf: string;
-}
-
-export interface ResetPasswordRequest {
-  token: string;
-  password: string;
-}
-
-export interface ChangePasswordRequest {
-  currentPassword: string;
-  newPassword: string;
 }
 
 // ============================================================================
@@ -43,16 +40,13 @@ export interface ChangePasswordRequest {
 // ============================================================================
 
 /**
- * Sign in with CPF and password
- * @param credentials - The user credentials (CPF and password)
- * @returns The user session with tokens
+ * Sign in with CPF and password (engineer login)
  */
 export async function signIn(
   credentials: SignInRequest
-): Promise<ApiResponse<SignInResponse>> {
-  // Use skipAuth for public endpoints
-  const response = await post<ApiResponse<SignInResponse>, SignInRequest>(
-    '/auth/signin',
+): Promise<LoginResponse> {
+  const response = await post<LoginResponse, SignInRequest>(
+    '/auth/login/cpf',
     credentials,
     { skipAuth: true }
   );
@@ -60,97 +54,35 @@ export async function signIn(
 }
 
 /**
- * Sign up a new user
- * @param userData - The user registration data
- * @returns The newly created user session
+ * Sign up a new engineer
  */
 export async function signUp(
   userData: SignUpRequest
-): Promise<ApiResponse<SignInResponse>> {
-  const response = await post<ApiResponse<SignInResponse>, SignUpRequest>(
-    '/auth/signup',
-    userData,
-    { skipAuth: true }
-  );
+): Promise<{ id: string; name: string; email: string; role: string; cpf: string }> {
+  const response = await post<
+    { id: string; name: string; email: string; role: string; cpf: string },
+    SignUpRequest
+  >('/auth/register', userData, { skipAuth: true });
   return response;
-}
-
-/**
- * Sign out the current user
- * Clears the session on the server
- */
-export async function signOut(): Promise<void> {
-  await post('/auth/signout', undefined, { skipAuth: false });
 }
 
 /**
  * Refresh the access token using the refresh token
- * @param refreshToken - The refresh token
- * @returns New token pair
  */
 export async function refreshToken(
-  refreshToken: string
-): Promise<ApiResponse<TokenPair>> {
-  const response = await post<ApiResponse<TokenPair>, RefreshTokenRequest>(
+  refreshTokenValue: string
+): Promise<LoginResponse> {
+  const response = await post<LoginResponse, RefreshTokenRequest>(
     '/auth/refresh',
-    { refreshToken },
+    { refreshToken: refreshTokenValue },
     { skipAuth: true }
   );
   return response;
 }
 
 /**
- * Request a password reset email
- * @param cpf - The user's CPF
+ * Sign out (clears local state only - no backend endpoint)
  */
-export async function forgotPassword(
-  cpf: string
-): Promise<ApiResponse<{ message: string }>> {
-  const response = await post<ApiResponse<{ message: string }>, ForgotPasswordRequest>(
-    '/auth/forgot-password',
-    { cpf },
-    { skipAuth: true }
-  );
-  return response;
-}
-
-/**
- * Reset password with token
- * @param data - Reset password data (token and new password)
- */
-export async function resetPassword(
-  data: ResetPasswordRequest
-): Promise<ApiResponse<{ message: string }>> {
-  const response = await post<ApiResponse<{ message: string }>, ResetPasswordRequest>(
-    '/auth/reset-password',
-    data,
-    { skipAuth: true }
-  );
-  return response;
-}
-
-/**
- * Change the current user's password
- * @param data - Password change data
- */
-export async function changePassword(
-  data: ChangePasswordRequest
-): Promise<ApiResponse<{ message: string }>> {
-  const response = await post<ApiResponse<{ message: string }>, ChangePasswordRequest>(
-    '/auth/change-password',
-    data,
-    { skipAuth: false }
-  );
-  return response;
-}
-
-/**
- * Verify the current user's session
- * Returns the current user data if authenticated
- */
-export async function verifySession(): Promise<ApiResponse<SignInResponse>> {
-  const response = await post<ApiResponse<SignInResponse>>('/auth/verify', undefined, {
-    skipAuth: false,
-  });
-  return response;
+export async function signOut(): Promise<void> {
+  // No backend signout endpoint - just clear local state
 }

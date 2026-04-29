@@ -145,12 +145,15 @@ const createApiClient = (): AxiosInstance => {
             refreshToken,
           });
 
-          const { accessToken, refreshToken: newRefreshToken, expiresAt } = response.data;
+          // Backend returns: { token, refreshToken, user, expiresIn }
+          const accessToken = response.data.token;
+          const newRefreshToken = response.data.refreshToken || refreshToken;
+          const expiresAt = Date.now() + (response.data.expiresIn || 3600) * 1000;
 
           // Store the new tokens
           await tokenStorage.saveTokens({
             accessToken,
-            refreshToken: newRefreshToken || refreshToken,
+            refreshToken: newRefreshToken,
             expiresAt,
           });
 
