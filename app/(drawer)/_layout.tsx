@@ -63,6 +63,12 @@ function DrawerLayout() {
     </Pressable>
   ), [handleSignOut, themeColorForeground]);
 
+  const renderBackButton = useCallback(() => (
+    <Pressable onPress={() => router.back()} className="ml-3">
+      <Ionicons name="arrow-back" size={24} color={themeColorForeground} />
+    </Pressable>
+  ), [router, themeColorForeground]);
+
   return (
     <Drawer
       drawerContent={CustomDrawerContent}
@@ -75,6 +81,9 @@ function DrawerLayout() {
         },
         headerRight: renderThemeToggle,
         drawerStyle: { backgroundColor: themeColorBackground },
+        drawerActiveTintColor: themeColorForeground,
+        drawerInactiveTintColor: themeColorForeground,
+        drawerLabelStyle: { color: themeColorForeground },
       }}
     >
       <Drawer.Screen
@@ -122,6 +131,7 @@ function DrawerLayout() {
         options={{
           headerShown: true,
           headerTitle: "Novo Equipamento",
+          headerLeft: renderBackButton,
           drawerItemStyle: { display: "none" },
         }}
       />
@@ -130,6 +140,7 @@ function DrawerLayout() {
         options={{
           headerShown: true,
           headerTitle: "Editar Equipamento",
+          headerLeft: renderBackButton,
           drawerItemStyle: { display: "none" },
         }}
       />
@@ -138,6 +149,7 @@ function DrawerLayout() {
         options={{
           headerShown: true,
           headerTitle: "Novo Serviço",
+          headerLeft: renderBackButton,
           drawerItemStyle: { display: "none" },
         }}
       />
@@ -146,6 +158,7 @@ function DrawerLayout() {
         options={{
           headerShown: true,
           headerTitle: "Editar Serviço",
+          headerLeft: renderBackButton,
           drawerItemStyle: { display: "none" },
         }}
       />

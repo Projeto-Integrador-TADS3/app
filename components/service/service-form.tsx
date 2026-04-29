@@ -24,7 +24,11 @@ type Props = {
 
 export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
   const colorScheme = useColorScheme()
-  const placeholderColor = colorScheme === 'dark' ? '#888' : '#999'
+  const isDark = colorScheme === 'dark'
+  const placeholderColor = isDark ? '#888' : '#999'
+  const borderColor = isDark ? '#374151' : '#e5e7eb'
+  const inputBg = isDark ? '#1C1C1E' : '#ffffff'
+
   const [form, setForm] = useState<ServiceFormData>({
     description: initialData?.description ?? '',
     type: initialData?.type ?? 'Interno',
@@ -77,6 +81,17 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
     }
   }
 
+  const inputStyle = (hasError: boolean) => ({
+    backgroundColor: inputBg,
+    borderWidth: 1,
+    borderColor: hasError ? '#ef4444' : borderColor,
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    color: isDark ? '#e5e5e5' : '#1a1a1a',
+    fontSize: 14,
+  })
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -94,10 +109,7 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
               placeholderTextColor={placeholderColor}
               value={form.description}
               onChangeText={(v) => updateField('description', v)}
-              className={cn(
-                'bg-card border rounded-lg px-4 py-3 text-foreground',
-                errors.description ? 'border-destructive' : 'border-border',
-              )}
+              style={inputStyle(!!errors.description)}
               multiline
               numberOfLines={3}
             />
@@ -112,33 +124,43 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
           <View className="gap-1.5">
             <Text className="text-sm font-medium text-foreground">Tipo *</Text>
             <View className="flex-row gap-2">
-              {(['Interno', 'Externo'] as const).map((t) => (
-                <Pressable
-                  key={t}
-                  onPress={() => updateField('type', t)}
-                  className={cn(
-                    'flex-1 py-3 rounded-lg border items-center',
-                    form.type === t
-                      ? t === 'Interno'
-                        ? 'bg-primary/10 border-primary'
-                        : 'bg-warning/10 border-warning'
-                      : 'bg-card border-border',
-                  )}
-                >
-                  <Text
-                    className={cn(
-                      'text-sm font-medium',
-                      form.type === t
-                        ? t === 'Interno'
-                          ? 'text-primary'
-                          : 'text-warning'
-                        : 'text-muted-foreground',
-                    )}
+              {(['Interno', 'Externo'] as const).map((t) => {
+                const isSelected = form.type === t
+                const isInterno = t === 'Interno'
+                return (
+                  <Pressable
+                    key={t}
+                    onPress={() => updateField('type', t)}
+                    style={{
+                      flex: 1,
+                      paddingVertical: 12,
+                      borderRadius: 8,
+                      borderWidth: 1,
+                      alignItems: 'center',
+                      backgroundColor: isSelected
+                        ? isDark
+                          ? (isInterno ? 'rgba(59,130,246,0.15)' : 'rgba(234,179,8,0.15)')
+                          : (isInterno ? 'rgba(59,130,246,0.1)' : 'rgba(234,179,8,0.1)')
+                        : inputBg,
+                      borderColor: isSelected
+                        ? (isInterno ? '#3b82f6' : '#eab308')
+                        : borderColor,
+                    }}
                   >
-                    {t}
-                  </Text>
-                </Pressable>
-              ))}
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        fontWeight: '500',
+                        color: isSelected
+                          ? (isInterno ? '#3b82f6' : '#eab308')
+                          : (isDark ? '#9ca3af' : '#6b7280'),
+                      }}
+                    >
+                      {t}
+                    </Text>
+                  </Pressable>
+                )
+              })}
             </View>
           </View>
 
@@ -153,10 +175,7 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
               value={form.price}
               onChangeText={(v) => updateField('price', applyCurrencyMask(v.replace(/[^\d]/g, '')))}
               keyboardType="number-pad"
-              className={cn(
-                'bg-card border rounded-lg px-4 py-3 text-foreground',
-                errors.price ? 'border-destructive' : 'border-border',
-              )}
+              style={inputStyle(!!errors.price)}
             />
             {errors.price && (
               <Text className="text-xs text-destructive">{errors.price}</Text>
@@ -174,10 +193,7 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
               value={form.deadlineDays}
               onChangeText={(v) => updateField('deadlineDays', v.replace(/\D/g, ''))}
               keyboardType="number-pad"
-              className={cn(
-                'bg-card border rounded-lg px-4 py-3 text-foreground',
-                errors.deadlineDays ? 'border-destructive' : 'border-border',
-              )}
+              style={inputStyle(!!errors.deadlineDays)}
             />
             {errors.deadlineDays && (
               <Text className="text-xs text-destructive">
@@ -191,11 +207,12 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
             onPress={handleSubmit}
             disabled={isSubmitting}
             className={cn(
-              'bg-primary py-4 rounded-xl items-center justify-center mt-2 mb-6',
+              'py-4 rounded-xl items-center justify-center mt-2 mb-6',
               isSubmitting && 'opacity-50',
             )}
+            style={{ backgroundColor: '#3b82f6' }}
           >
-            <Text className="text-primary-foreground font-semibold text-base">
+            <Text className="text-white font-semibold text-base">
               {isSubmitting ? 'Salvando...' : 'Salvar Serviço'}
             </Text>
           </Pressable>

@@ -39,6 +39,13 @@ const lightCss = `
   }
 `
 
+const darkToolbarCss = `
+  .toolbar { background-color: #1C1C1E !important; }
+  .toolbar-icon { color: #e5e5e5 !important; fill: #e5e5e5 !important; }
+  .toolbar-icon.active { color: #3b82f6 !important; fill: #3b82f6 !important; }
+  .toolbar-separator { background-color: #374151 !important; }
+`
+
 export const RichTextEditor = forwardRef<RichTextEditorRef, Props>(
   ({ initialContent, placeholder, error }, ref) => {
     const colorScheme = useColorScheme()
@@ -50,7 +57,7 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, Props>(
       theme: isDark ? darkEditorTheme : undefined,
       bridgeExtensions: [
         ...TenTapStartKit,
-        CoreBridge.configureCSS(isDark ? darkEditorCss : lightCss),
+        CoreBridge.configureCSS(isDark ? darkEditorCss + darkToolbarCss : lightCss),
         PlaceholderBridge.configureExtension({
           placeholder: placeholder || '',
         }),
