@@ -111,7 +111,7 @@ function DrawerLayout() {
         options={{
           headerTitle: "Fabricantes",
           drawerLabel: ({ color, focused }) => (
-            <Text style={{ color: focused ? color : themeColorForeground }}>Fabricantes</Text>
+            <Text style={{ color: focused ? color : themeColorForeground }}>Fabricante</Text>
           ),
           drawerIcon: ({ size, color, focused }) => (
             <Ionicons

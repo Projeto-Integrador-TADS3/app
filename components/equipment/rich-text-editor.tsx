@@ -37,11 +37,41 @@ const lightCss = `
   }
 `
 
+const editorTheme = {
+  toolbar: {
+    toolbarBody: {
+      backgroundColor: '#111827',
+      borderTopWidth: 1,
+      borderTopColor: '#374151',
+    },
+    toolbarButton: {
+      backgroundColor: '#1f2937',
+      marginHorizontal: 4,
+      marginVertical: 4,
+      borderRadius: 10,
+    },
+    icon: {
+      tintColor: '#f9fafb',
+    },
+    iconActive: {
+      tintColor: '#60a5fa',
+    },
+    iconDisabled: {
+      tintColor: '#6b7280',
+    },
+  },
+  webview: {
+    backgroundColor: '#ffffff',
+  },
+  webviewContainer: {},
+}
+
 export const RichTextEditor = forwardRef<RichTextEditorRef, Props>(
   ({ initialContent, placeholder, error }, ref) => {
     const editor = useEditorBridge({
       initialContent: initialContent || '<p></p>',
       avoidIosKeyboard: true,
+      theme: editorTheme,
       bridgeExtensions: [
         ...TenTapStartKit,
         CoreBridge.configureCSS(lightCss),
@@ -61,7 +91,11 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, Props>(
         error && styles.containerError,
       ]}>
         <RichText editor={editor} style={styles.richText} />
-        <Toolbar editor={editor} hidden={false} />
+        <Toolbar
+          editor={editor}
+          hidden={false}
+          shouldHideDisabledToolbarItems={false}
+        />
       </View>
     )
   },
@@ -70,10 +104,18 @@ export const RichTextEditor = forwardRef<RichTextEditorRef, Props>(
 const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
-    borderColor: '#e5e7eb',
-    borderRadius: 8,
+    borderColor: '#d1d5db',
+    borderRadius: 12,
     overflow: 'hidden',
     backgroundColor: '#ffffff',
+    shadowColor: '#000000',
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    elevation: 2,
   },
   containerError: {
     borderColor: '#ef4444',

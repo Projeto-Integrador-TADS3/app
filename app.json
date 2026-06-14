@@ -17,7 +17,8 @@
       "bundleIdentifier": "com.piapp.mobile"
     },
     "android": {
-      "package": "com.piapp.mobile"
+      "package": "com.piapp.mobile",
+      "usesCleartextTraffic": true
     }
   }
 }
