@@ -31,6 +31,7 @@ export default function EditEquipmentScreen() {
 
   const updateMutation = useUpdateEquipment({
     onSuccess: () => {
+      clearPhotos()
       router.back()
     },
     onError: (error) => {

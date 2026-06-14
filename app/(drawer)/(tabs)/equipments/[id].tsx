@@ -128,6 +128,16 @@ export default function EquipmentDetailScreen() {
           </View>
         ) : null}
 
+        {/* Risk analysis */}
+        {equipment.riskAnalysis ? (
+          <View className="bg-card border border-border rounded-lg p-3">
+            <Text className="text-xs text-muted-foreground mb-1">
+              Análise de risco
+            </Text>
+            <HtmlViewer html={equipment.riskAnalysis} />
+          </View>
+        ) : null}
+
         {/* Scope */}
         {equipment.scope ? (
           <View className="bg-card border border-border rounded-lg p-3">

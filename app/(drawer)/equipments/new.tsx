@@ -6,14 +6,17 @@ import { Container } from '@/components/container'
 import { EquipmentForm } from '@/components/equipment/equipment-form'
 import { CreateManufacturerModal } from '@/components/manufacturer/create-manufacturer-modal'
 import { useCreateEquipment } from '@/hooks/use-equipments'
+import { useUIStore } from '@/stores/ui-store'
 
 export default function NewEquipmentScreen() {
   const router = useRouter()
   const themeColorForeground = useThemeColor('foreground')
   const themeColorBackground = useThemeColor('background')
+  const clearPhotos = useUIStore((s) => s.clearPhotos)
 
   const createMutation = useCreateEquipment({
     onSuccess: (equipment) => {
+      clearPhotos()
       router.replace(`/(drawer)/(tabs)/equipments/${equipment.id}` as any)
     },
     onError: (error) => {
