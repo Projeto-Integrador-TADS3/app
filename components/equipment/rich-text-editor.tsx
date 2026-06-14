@@ -40,24 +40,81 @@ const lightCss = `
 const editorTheme = {
   toolbar: {
     toolbarBody: {
-      backgroundColor: '#111827',
+      backgroundColor: '#ffffff',
       borderTopWidth: 1,
-      borderTopColor: '#374151',
+      borderTopColor: '#e5e7eb',
     },
     toolbarButton: {
-      backgroundColor: '#1f2937',
+      backgroundColor: '#ffffff',
       marginHorizontal: 4,
       marginVertical: 4,
       borderRadius: 10,
     },
     icon: {
-      tintColor: '#f9fafb',
+      tintColor: '#111827',
     },
     iconActive: {
-      tintColor: '#60a5fa',
+      tintColor: '#111827',
     },
     iconDisabled: {
-      tintColor: '#6b7280',
+      tintColor: '#9ca3af',
+    },
+    iconWrapper: {
+      backgroundColor: '#ffffff',
+      borderRadius: 8,
+    },
+    iconWrapperActive: {
+      backgroundColor: '#e5e7eb',
+      borderRadius: 8,
+    },
+    iconWrapperDisabled: {
+      opacity: 0.35,
+    },
+    hidden: {
+      display: 'none',
+    },
+    keyboardAvoidingView: {
+      position: 'absolute',
+      width: '100%',
+      bottom: 0,
+    },
+    linkBarTheme: {
+      addLinkContainer: {
+        flex: 1,
+        flexDirection: 'row',
+        height: 44,
+        borderTopWidth: 1,
+        borderBottomWidth: 1,
+        borderTopColor: '#e5e7eb',
+        borderBottomColor: '#e5e7eb',
+        backgroundColor: '#ffffff',
+        padding: 4,
+        paddingHorizontal: 8,
+        alignItems: 'center',
+        justifyContent: 'center',
+      },
+      linkInput: {
+        paddingLeft: 12,
+        paddingTop: 1,
+        paddingBottom: 1,
+        paddingRight: 12,
+        flex: 1,
+        color: '#111827',
+      },
+      placeholderTextColor: '#6b7280',
+      doneButton: {
+        backgroundColor: '#f3f4f6',
+        justifyContent: 'center',
+        height: 32,
+        padding: 8,
+        borderRadius: 4,
+      },
+      doneButtonText: {
+        color: '#111827',
+      },
+      linkToolbarButton: {
+        paddingHorizontal: 0,
+      },
     },
   },
   webview: {

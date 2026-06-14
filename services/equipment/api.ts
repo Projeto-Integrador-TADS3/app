@@ -16,6 +16,7 @@ type RawEquipment = {
   model: string
   requirement: string
   scope: string
+  riskAnalysis: string
   isActive: boolean
 }
 
@@ -43,6 +44,7 @@ function adaptEquipment(raw: RawEquipment & { photos?: RawEquipmentPhoto[] }): E
     model: raw.model,
     requirement: raw.requirement,
     scope: raw.scope,
+      riskAnalysis: raw.riskAnalysis,
     isActive: raw.isActive,
     photos: (raw.photos ?? []).map(adaptPhoto),
     createdAt: new Date().toISOString(),
@@ -108,6 +110,7 @@ export const apiEquipmentAdapter: EquipmentAdapter = {
       model: data.model,
       requirement: data.requirement,
       scope: data.scope,
+      riskAnalysis: data.riskAnalysis,
       isActive: true,
     })
 
@@ -138,6 +141,7 @@ export const apiEquipmentAdapter: EquipmentAdapter = {
       model: data.model,
       requirement: data.requirement,
       scope: data.scope,
+      riskAnalysis: data.riskAnalysis,
     })
 
     // 3. POST local-URI photos (file:// or content://) that aren't yet uploaded.

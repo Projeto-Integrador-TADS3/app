@@ -15,6 +15,7 @@ export interface Equipment {
   model: string
   requirement: string
   scope: string
+  riskAnalysis: string
   photos: EquipmentPhoto[]
   isActive: boolean
   createdAt: string

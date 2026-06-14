@@ -34,6 +34,7 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
   )
   const [model, setModel] = useState(initialData?.model ?? '')
   const [requirement, setRequirement] = useState(initialData?.requirement ?? '')
+  const [riskAnalysis, setRiskAnalysis] = useState(initialData?.riskAnalysis ?? '')
   const scopeEditorRef = useRef<RichTextEditorRef>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const { clearPhotos, selectedPhotos } = useUIStore()
@@ -57,9 +58,10 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
     const scopeText = scopeHTML.replace(/<[^>]*>/g, '').trim()
     if (!scopeText) newErrors.scope = 'Escopo é obrigatório'
     if (requirement.length > 40) newErrors.requirement = 'Máximo 40 caracteres'
+    if (!riskAnalysis.trim()) newErrors.riskAnalysis = 'Risco é obrigatório'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
-  }, [name, manufacturerId, model, requirement])
+  }, [name, manufacturerId, model, requirement, riskAnalysis])
 
   const handleSubmit = async () => {
     if (!(await validate())) {
@@ -82,6 +84,7 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
       model: model.trim(),
       requirement: requirement.trim(),
       scope: scopeHTML,
+      riskAnalysis: riskAnalysis.trim(),
       photos,
     })
   }
@@ -200,6 +203,34 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
             {errors.requirement && (
               <Text className="text-xs text-destructive">
                 {errors.requirement}
+              </Text>
+            )}
+          </View>
+
+          {/* Risk Analysis */}
+          <View className="gap-1.5">
+            <Text className="text-sm font-medium text-foreground">
+              Análise de risco *
+            </Text>
+            <TextInput
+              placeholder="Descreva os riscos e cuidados do equipamento..."
+              placeholderTextColor="#999"
+              value={riskAnalysis}
+              onChangeText={(v) => {
+                setRiskAnalysis(v)
+                clearError('riskAnalysis')
+              }}
+              multiline
+              textAlignVertical="top"
+              style={{ minHeight: 112 }}
+              className={cn(
+                'bg-card border rounded-lg px-4 py-3 text-foreground',
+                errors.riskAnalysis ? 'border-destructive' : 'border-border',
+              )}
+            />
+            {errors.riskAnalysis && (
+              <Text className="text-xs text-destructive">
+                {errors.riskAnalysis}
               </Text>
             )}
           </View>
