@@ -8,7 +8,9 @@
     },
     "name": "pi-app",
     "slug": "pi-app",
-    "plugins": ["expo-font"],
+    "plugins": [
+      "expo-font"
+    ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
@@ -19,6 +21,11 @@
     "android": {
       "package": "com.piapp.mobile",
       "usesCleartextTraffic": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "0f6240ab-5397-482e-a0dd-c835c5b0b635"
+      }
     }
   }
 }
