@@ -14,6 +14,7 @@ type RawEquipment = {
   name: string
   manufacturerId: string
   model: string
+  technology: string
   requirement: string
   scope: string
   riskAnalysis: string
@@ -42,9 +43,10 @@ function adaptEquipment(raw: RawEquipment & { photos?: RawEquipmentPhoto[] }): E
     name: raw.name,
     manufacturerId: raw.manufacturerId,
     model: raw.model,
+    technology: raw.technology,
     requirement: raw.requirement,
     scope: raw.scope,
-      riskAnalysis: raw.riskAnalysis,
+    riskAnalysis: raw.riskAnalysis,
     isActive: raw.isActive,
     photos: (raw.photos ?? []).map(adaptPhoto),
     createdAt: new Date().toISOString(),
@@ -108,6 +110,7 @@ export const apiEquipmentAdapter: EquipmentAdapter = {
       name: data.name,
       manufacturerId: data.manufacturerId,
       model: data.model,
+      technology: data.technology,
       requirement: data.requirement,
       scope: data.scope,
       riskAnalysis: data.riskAnalysis,
@@ -139,6 +142,7 @@ export const apiEquipmentAdapter: EquipmentAdapter = {
       name: data.name,
       manufacturerId: data.manufacturerId,
       model: data.model,
+      technology: data.technology,
       requirement: data.requirement,
       scope: data.scope,
       riskAnalysis: data.riskAnalysis,

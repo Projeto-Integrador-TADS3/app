@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import {
   View,
   Text,
@@ -33,38 +33,27 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
     initialData?.manufacturerId ?? '',
   )
   const [model, setModel] = useState(initialData?.model ?? '')
+  const [technology, setTechnology] = useState(initialData?.technology ?? '')
   const [requirement, setRequirement] = useState(initialData?.requirement ?? '')
   const [riskAnalysis, setRiskAnalysis] = useState(initialData?.riskAnalysis ?? '')
   const scopeEditorRef = useRef<RichTextEditorRef>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const { clearPhotos, selectedPhotos } = useUIStore()
+  const selectedPhotos = useUIStore((s) => s.selectedPhotos)
 
-  // Load photos from initial data for edit mode
-  useEffect(() => {
-    if (initialData?.photos?.length) {
-      // Photos already loaded from initial data; photo picker uses UI store
-    }
-    return () => {
-      if (!initialData) clearPhotos()
-    }
-  }, [initialData, clearPhotos])
-
-  const validate = useCallback(async (): Promise<boolean> => {
+  const validate = useCallback((): boolean => {
     const newErrors: Record<string, string> = {}
     if (!name.trim()) newErrors.name = 'Nome é obrigatório'
     if (!manufacturerId) newErrors.manufacturerId = 'Fabricante é obrigatório'
     if (!model.trim()) newErrors.model = 'Modelo é obrigatório'
-    const scopeHTML = await scopeEditorRef.current?.getHTML() ?? ''
-    const scopeText = scopeHTML.replace(/<[^>]*>/g, '').trim()
-    if (!scopeText) newErrors.scope = 'Escopo é obrigatório'
+    if (!technology.trim()) newErrors.technology = 'Tecnologia é obrigatória'
     if (requirement.length > 40) newErrors.requirement = 'Máximo 40 caracteres'
     if (!riskAnalysis.trim()) newErrors.riskAnalysis = 'Risco é obrigatório'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
-  }, [name, manufacturerId, model, requirement, riskAnalysis])
+  }, [name, manufacturerId, model, technology, requirement, riskAnalysis])
 
   const handleSubmit = async () => {
-    if (!(await validate())) {
+    if (!validate()) {
       if (Platform.OS === 'ios') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
       }
@@ -82,6 +71,7 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
       name: name.trim(),
       manufacturerId,
       model: model.trim(),
+      technology: technology.trim(),
       requirement: requirement.trim(),
       scope: scopeHTML,
       riskAnalysis: riskAnalysis.trim(),
@@ -169,6 +159,29 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
             )}
           </View>
 
+          {/* Technology */}
+          <View className="gap-1.5">
+            <Text className="text-sm font-medium text-foreground">
+              Tecnologia *
+            </Text>
+            <TextInput
+              placeholder="Ex: Instrumentação de Pressão"
+              placeholderTextColor="#999"
+              value={technology}
+              onChangeText={(v) => {
+                setTechnology(v)
+                clearError('technology')
+              }}
+              className={cn(
+                'bg-card border rounded-lg px-4 py-3 text-foreground',
+                errors.technology ? 'border-destructive' : 'border-border',
+              )}
+            />
+            {errors.technology && (
+              <Text className="text-xs text-destructive">{errors.technology}</Text>
+            )}
+          </View>
+
           {/* Requirement */}
           <View className="gap-1.5">
             <View className="flex-row items-center justify-between">
@@ -238,17 +251,13 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
           {/* Scope (Rich Text Editor) */}
           <View className="gap-1.5">
             <Text className="text-sm font-medium text-foreground">
-              Escopo técnico *
+              Escopo técnico (opcional)
             </Text>
             <RichTextEditor
               ref={scopeEditorRef}
               initialContent={initialData?.scope}
-              placeholder="Descreva o escopo técnico do equipamento..."
-              error={!!errors.scope}
+              placeholder="Observação opcional sobre o escopo técnico do equipamento..."
             />
-            {errors.scope && (
-              <Text className="text-xs text-destructive">{errors.scope}</Text>
-            )}
           </View>
 
           {/* Photos */}
