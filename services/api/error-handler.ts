@@ -1,4 +1,14 @@
-import { ApiError } from './types';
+import type { AxiosError } from 'axios';
+import { ApiError, type ApiErrorData } from './types';
+
+function isAxiosError(error: unknown): error is AxiosError<ApiErrorData> {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'isAxiosError' in error &&
+    (error as { isAxiosError?: boolean }).isAxiosError === true
+  );
+}
 
 /**
  * Error handler configuration
@@ -28,12 +38,14 @@ export function getErrorMessage(error: unknown): string {
     return 'Tempo esgotado. Tente novamente.';
   }
 
-  if (error instanceof ApiError) {
-    // Use the error message from API, or fall back to a default
-    if (error.message) {
-      return error.message;
-    }
+  const apiError =
+    error instanceof ApiError
+      ? error
+      : isAxiosError(error)
+        ? ApiError.fromAxiosError(error)
+        : null;
 
+  if (apiError) {
     // Status code based messages
     const statusMessages: Record<number, string> = {
       400: 'Dados inválidos. Verifique as informações.',
@@ -49,9 +61,13 @@ export function getErrorMessage(error: unknown): string {
       504: 'Tempo limite excedido. Tente novamente.',
     };
 
+    const backendMessage = isAxiosError(error)
+      ? error.response?.data?.message
+      : apiError.message;
+
     return (
-      statusMessages[error.statusCode] ||
-      error.message ||
+      backendMessage ||
+      statusMessages[apiError.statusCode] ||
       'Erro inesperado. Tente novamente.'
     );
   }

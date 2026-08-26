@@ -8,9 +8,13 @@ import { compressPhoto } from '@/lib/photo-utils'
 
 const StyledIonicons = withUniwind(Ionicons)
 
+const MAX_PHOTOS = 5
+
 export function PhotoPicker() {
-  const { selectedPhotos, addPhoto, removePhoto } = useUIStore()
-  const canAdd = selectedPhotos.length < 5
+  const selectedPhotos = useUIStore((s) => s.selectedPhotos)
+  const addPhoto = useUIStore((s) => s.addPhoto)
+  const removePhoto = useUIStore((s) => s.removePhoto)
+  const canAdd = selectedPhotos.length < MAX_PHOTOS
 
   const handlePickImage = async () => {
     Alert.alert('Adicionar foto', 'Escolha a origem', [
@@ -28,43 +32,68 @@ export function PhotoPicker() {
 
   const handleCamera = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync()
-    if (status !== 'granted') return
+    if (status !== 'granted') {
+      Alert.alert(
+        'Permissão negada',
+        'Autorize o acesso à câmera nas configurações do dispositivo para tirar fotos.',
+      )
+      return
+    }
 
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ['images'],
-      quality: 0.8,
-      allowsEditing: true,
-    })
+    try {
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ['images'],
+        quality: 0.8,
+        allowsEditing: true,
+      })
 
-    if (!result.canceled && result.assets[0]) {
-      const compressed = await compressPhoto(result.assets[0].uri)
-      addPhoto(compressed)
+      if (!result.canceled && result.assets[0]) {
+        const compressed = await compressPhoto(result.assets[0].uri)
+        addPhoto(compressed)
+      }
+    } catch (error) {
+      Alert.alert('Erro', 'Não foi possível processar a foto. Tente novamente.')
+      console.error('Camera capture failed:', error)
     }
   }
 
   const handleGallery = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync()
-    if (status !== 'granted') return
+    if (status !== 'granted') {
+      Alert.alert(
+        'Permissão negada',
+        'Autorize o acesso às fotos nas configurações do dispositivo para escolher imagens.',
+      )
+      return
+    }
 
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.8,
-      allowsMultipleSelection: true,
-      selectionLimit: 5 - selectedPhotos.length,
-    })
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.8,
+        allowsMultipleSelection: true,
+        selectionLimit: MAX_PHOTOS - selectedPhotos.length,
+      })
 
-    if (!result.canceled) {
-      for (const asset of result.assets) {
-        const compressed = await compressPhoto(asset.uri)
-        addPhoto(compressed)
+      if (!result.canceled) {
+        for (const asset of result.assets) {
+          const compressed = await compressPhoto(asset.uri)
+          addPhoto(compressed)
+        }
       }
+    } catch (error) {
+      Alert.alert(
+        'Erro',
+        'Não foi possível processar as fotos. Tente novamente.',
+      )
+      console.error('Gallery import failed:', error)
     }
   }
 
   return (
     <View className="gap-2">
       <Text className="text-sm font-medium text-foreground">
-        Fotos (max. 5)
+        Fotos (max. {MAX_PHOTOS})
       </Text>
       <View className="flex-row gap-2 flex-wrap">
         {selectedPhotos.map((uri, index) => (
