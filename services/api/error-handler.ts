@@ -49,11 +49,7 @@ export function getErrorMessage(error: unknown): string {
       504: 'Tempo limite excedido. Tente novamente.',
     };
 
-    return (
-      statusMessages[error.statusCode] ||
-      error.message ||
-      'Erro inesperado. Tente novamente.'
-    );
+    return statusMessages[error.statusCode] || 'Erro inesperado. Tente novamente.';
   }
 
   if (error instanceof Error) {
