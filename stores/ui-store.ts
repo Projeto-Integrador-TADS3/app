@@ -4,7 +4,6 @@ interface UIStore {
   equipmentSearch: string
   equipmentManufacturerFilter: string | null
   showInactiveEquipments: boolean
-  isCreateManufacturerOpen: boolean
   selectedPhotos: string[]
 
   setSearch: (search: string) => void
@@ -13,8 +12,6 @@ interface UIStore {
   addPhoto: (uri: string) => void
   removePhoto: (index: number) => void
   clearPhotos: () => void
-  openCreateManufacturer: () => void
-  closeCreateManufacturer: () => void
   resetFilters: () => void
 }
 
@@ -22,7 +19,6 @@ export const useUIStore = create<UIStore>((set) => ({
   equipmentSearch: '',
   equipmentManufacturerFilter: null,
   showInactiveEquipments: false,
-  isCreateManufacturerOpen: false,
   selectedPhotos: [],
 
   setSearch: (search) => set({ equipmentSearch: search }),
@@ -39,8 +35,6 @@ export const useUIStore = create<UIStore>((set) => ({
       selectedPhotos: state.selectedPhotos.filter((_, i) => i !== index),
     })),
   clearPhotos: () => set({ selectedPhotos: [] }),
-  openCreateManufacturer: () => set({ isCreateManufacturerOpen: true }),
-  closeCreateManufacturer: () => set({ isCreateManufacturerOpen: false }),
   resetFilters: () =>
     set({
       equipmentSearch: '',

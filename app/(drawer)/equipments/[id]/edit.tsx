@@ -5,7 +5,6 @@ import { ActivityIndicator } from 'react-native'
 
 import { Container } from '@/components/container'
 import { EquipmentForm } from '@/components/equipment/equipment-form'
-import { CreateManufacturerModal } from '@/components/manufacturer/create-manufacturer-modal'
 import { useEquipment, useUpdateEquipment } from '@/hooks/use-equipments'
 import { useUIStore } from '@/stores/ui-store'
 import { useEffect } from 'react'
@@ -15,19 +14,21 @@ export default function EditEquipmentScreen() {
   const router = useRouter()
   const themeColorForeground = useThemeColor('foreground')
   const themeColorBackground = useThemeColor('background')
-  const { clearPhotos, addPhoto } = useUIStore()
+  const clearPhotos = useUIStore((s) => s.clearPhotos)
+  const addPhoto = useUIStore((s) => s.addPhoto)
 
   const { data: equipment, isLoading } = useEquipment(id)
+  const photoUris = equipment?.photos?.map((p) => p.uri).join('|') ?? ''
 
-  // Load existing photos into UI store
   useEffect(() => {
-    if (equipment?.photos?.length) {
-      clearPhotos()
-      equipment.photos.forEach((p) => {
-        if (p.uri) addPhoto(p.uri)
-      })
-    }
-  }, [equipment, clearPhotos, addPhoto])
+    clearPhotos()
+    photoUris
+      .split('|')
+      .filter(Boolean)
+      .forEach((uri) => addPhoto(uri))
+
+    return clearPhotos
+  }, [photoUris, clearPhotos, addPhoto])
 
   const updateMutation = useUpdateEquipment({
     onSuccess: () => {
@@ -89,7 +90,6 @@ export default function EditEquipmentScreen() {
         }
         isSubmitting={updateMutation.isPending}
       />
-      <CreateManufacturerModal />
     </Container>
   )
 }

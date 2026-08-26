@@ -10,18 +10,20 @@ import * as Haptics from "expo-haptics";
 import { UserAvatar } from "@/components/user-avatar";
 import { useSession } from "@/contexts/auth-context";
 
-function CustomDrawerContent(props: DrawerContentComponentProps) {
+function useSignOutHandler() {
   const { signOut } = useSession();
-  const router = useRouter();
-  const themeColorForeground = useThemeColor("foreground");
 
-  const handleSignOut = useCallback(() => {
+  return useCallback(() => {
     if (Platform.OS === "ios") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     signOut();
-    router.replace("/sign-in");
-  }, [signOut, router]);
+  }, [signOut]);
+}
+
+function CustomDrawerContent(props: DrawerContentComponentProps) {
+  const handleSignOut = useSignOutHandler();
+  const themeColorForeground = useThemeColor("foreground");
 
   return (
     <DrawerContentScrollView {...props}>
@@ -42,17 +44,9 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
 
 function DrawerLayout() {
   const router = useRouter();
-  const { signOut } = useSession();
+  const handleSignOut = useSignOutHandler();
   const themeColorForeground = useThemeColor("foreground");
   const themeColorBackground = useThemeColor("background");
-
-  const handleSignOut = useCallback(() => {
-    if (Platform.OS === "ios") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    signOut();
-    router.replace("/sign-in");
-  }, [signOut, router]);
 
   const renderSignOutButton = useCallback(() => (
     <Pressable onPress={handleSignOut} className="mr-4">
@@ -93,29 +87,13 @@ function DrawerLayout() {
       <Drawer.Screen
         name="(tabs)"
         options={{
-          headerTitle: "Tabs",
+          headerTitle: "Equipamentos",
           drawerLabel: ({ color, focused }) => (
             <Text style={{ color: focused ? color : themeColorForeground }}>Equipamentos</Text>
           ),
           drawerIcon: ({ size, color, focused }) => (
             <Ionicons
               name="construct-outline"
-              size={size}
-              color={focused ? color : themeColorForeground}
-            />
-          ),
-        }}
-      />
-      <Drawer.Screen
-        name="manufacturers"
-        options={{
-          headerTitle: "Fabricantes",
-          drawerLabel: ({ color, focused }) => (
-            <Text style={{ color: focused ? color : themeColorForeground }}>Fabricante</Text>
-          ),
-          drawerIcon: ({ size, color, focused }) => (
-            <Ionicons
-              name="business-outline"
               size={size}
               color={focused ? color : themeColorForeground}
             />

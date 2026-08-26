@@ -1,10 +1,10 @@
+import { useEffect } from 'react'
 import { Alert } from 'react-native'
 import { useRouter, Stack } from 'expo-router'
 import { useThemeColor } from 'heroui-native'
 
 import { Container } from '@/components/container'
 import { EquipmentForm } from '@/components/equipment/equipment-form'
-import { CreateManufacturerModal } from '@/components/manufacturer/create-manufacturer-modal'
 import { useCreateEquipment } from '@/hooks/use-equipments'
 import { useUIStore } from '@/stores/ui-store'
 
@@ -13,6 +13,11 @@ export default function NewEquipmentScreen() {
   const themeColorForeground = useThemeColor('foreground')
   const themeColorBackground = useThemeColor('background')
   const clearPhotos = useUIStore((s) => s.clearPhotos)
+
+  useEffect(() => {
+    clearPhotos()
+    return clearPhotos
+  }, [clearPhotos])
 
   const createMutation = useCreateEquipment({
     onSuccess: (equipment) => {
@@ -38,7 +43,6 @@ export default function NewEquipmentScreen() {
         onSubmit={(data) => createMutation.mutate(data)}
         isSubmitting={createMutation.isPending}
       />
-      <CreateManufacturerModal />
     </Container>
   )
 }
