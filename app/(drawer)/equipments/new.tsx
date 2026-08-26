@@ -5,6 +5,7 @@ import { useThemeColor } from 'heroui-native'
 
 import { Container } from '@/components/container'
 import { EquipmentForm } from '@/components/equipment/equipment-form'
+import { CreateCriticalAnalysisModal } from '@/components/critical-analysis/create-critical-analysis-modal'
 import { useCreateEquipment } from '@/hooks/use-equipments'
 import { useUIStore } from '@/stores/ui-store'
 
@@ -43,6 +44,7 @@ export default function NewEquipmentScreen() {
         onSubmit={(data) => createMutation.mutate(data)}
         isSubmitting={createMutation.isPending}
       />
+      <CreateCriticalAnalysisModal />
     </Container>
   )
 }

@@ -15,6 +15,7 @@ import * as Haptics from 'expo-haptics'
 
 import type { Equipment, CreateEquipmentDTO } from '@/services/equipment'
 import { ManufacturerSelect } from '@/components/manufacturer/manufacturer-select'
+import { CriticalAnalysisSelect } from '@/components/critical-analysis/critical-analysis-select'
 import { PhotoPicker } from '@/components/equipment/photo-picker'
 import { RichTextEditor, type RichTextEditorRef } from '@/components/equipment/rich-text-editor'
 import { useUIStore } from '@/stores/ui-store'
@@ -34,7 +35,9 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
   )
   const [model, setModel] = useState(initialData?.model ?? '')
   const [requirement, setRequirement] = useState(initialData?.requirement ?? '')
-  const [criticalAnalysis, setCriticalAnalysis] = useState(initialData?.criticalAnalysis ?? '')
+  const [criticalAnalysisId, setCriticalAnalysisId] = useState(
+    initialData?.criticalAnalysisId ?? '',
+  )
   const technologyEditorRef = useRef<RichTextEditorRef>(null)
   const scopeEditorRef = useRef<RichTextEditorRef>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -49,10 +52,10 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
     const technologyText = technologyHTML.replace(/<[^>]*>/g, '').trim()
     if (!technologyText) newErrors.technology = 'Tecnologia é obrigatória'
     if (requirement.length > 40) newErrors.requirement = 'Máximo 40 caracteres'
-    if (!criticalAnalysis.trim()) newErrors.criticalAnalysis = 'Análise crítica é obrigatória'
+    if (!criticalAnalysisId) newErrors.criticalAnalysisId = 'Análise crítica é obrigatória'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
-  }, [name, manufacturerId, model, requirement, criticalAnalysis])
+  }, [name, manufacturerId, model, requirement, criticalAnalysisId])
 
   const handleSubmit = async () => {
     if (!(await validate())) {
@@ -77,7 +80,7 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
       technology: technologyHTML,
       requirement: requirement.trim(),
       scope: scopeHTML,
-      criticalAnalysis: criticalAnalysis.trim(),
+      criticalAnalysisId,
       photos,
     })
   }
@@ -217,29 +220,17 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
           </View>
 
           {/* Critical Analysis */}
-          <View className="gap-1.5">
-            <Text className="text-sm font-medium text-foreground">
-              Análise crítica *
-            </Text>
-            <TextInput
-              placeholder="Descreva a análise crítica do equipamento..."
-              placeholderTextColor="#999"
-              value={criticalAnalysis}
-              onChangeText={(v) => {
-                setCriticalAnalysis(v)
-                clearError('criticalAnalysis')
+          <View>
+            <CriticalAnalysisSelect
+              value={criticalAnalysisId}
+              onChange={(id) => {
+                setCriticalAnalysisId(id)
+                clearError('criticalAnalysisId')
               }}
-              multiline
-              textAlignVertical="top"
-              style={{ minHeight: 112 }}
-              className={cn(
-                'bg-card border rounded-lg px-4 py-3 text-foreground',
-                errors.criticalAnalysis ? 'border-destructive' : 'border-border',
-              )}
             />
-            {errors.criticalAnalysis && (
-              <Text className="text-xs text-destructive">
-                {errors.criticalAnalysis}
+            {errors.criticalAnalysisId && (
+              <Text className="text-xs text-destructive mt-1">
+                {errors.criticalAnalysisId}
               </Text>
             )}
           </View>

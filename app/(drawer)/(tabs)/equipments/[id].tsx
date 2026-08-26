@@ -10,6 +10,7 @@ import { HtmlViewer } from '@/components/equipment/html-viewer'
 import { ServiceCard } from '@/components/service/service-card'
 import { useEquipment, useToggleEquipment } from '@/hooks/use-equipments'
 import { useManufacturers } from '@/hooks/use-manufacturers'
+import { useCriticalAnalyses } from '@/hooks/use-critical-analyses'
 import { useServices } from '@/hooks/use-services'
 
 const StyledIonicons = withUniwind(Ionicons)
@@ -23,11 +24,16 @@ export default function EquipmentDetailScreen() {
   const { data: equipment, isLoading } = useEquipment(id)
   const { data: services } = useServices(id)
   const { data: manufacturers } = useManufacturers()
+  const { data: criticalAnalyses } = useCriticalAnalyses()
   const toggleMutation = useToggleEquipment()
 
   const manufacturerName =
     equipment?.manufacturer?.name ??
     manufacturers?.find((m) => m.id === equipment?.manufacturerId)?.name
+
+  const criticalAnalysis =
+    equipment?.criticalAnalysis ??
+    criticalAnalyses?.find((a) => a.id === equipment?.criticalAnalysisId)
 
   const handleToggle = () => {
     if (!equipment) return
@@ -135,12 +141,12 @@ export default function EquipmentDetailScreen() {
         ) : null}
 
         {/* Critical analysis */}
-        {equipment.criticalAnalysis ? (
+        {criticalAnalysis ? (
           <View className="bg-card border border-border rounded-lg p-3">
             <Text className="text-xs text-muted-foreground mb-1">
-              Análise crítica
+              Análise crítica — {criticalAnalysis.title}
             </Text>
-            <HtmlViewer html={equipment.criticalAnalysis} />
+            <HtmlViewer html={criticalAnalysis.content} />
           </View>
         ) : null}
 

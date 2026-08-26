@@ -6,9 +6,11 @@ import type {
   PaginatedResponse,
   EquipmentPhoto,
   Manufacturer,
+  CriticalAnalysis,
 } from './types'
 import type { EquipmentAdapter } from './adapter'
 import { mockManufacturers } from '@/services/manufacturer/mock'
+import { mockCriticalAnalyses } from '@/services/critical-analysis/mock'
 
 let equipments: Equipment[] = [
   {
@@ -20,7 +22,8 @@ let equipments: Equipment[] = [
     technology: 'Instrumentação Mecânica',
     requirement: 'Calibração anual obrigatória',
     scope: '<p>Torqueímetro digital com display LCD, faixa de 2 a 500 Nm, resolução 0,1 Nm.</p>',
-    criticalAnalysis: '<p>Risco baixo de uso indevido, com necessidade de inspeção antes de cada calibração.</p>',
+    criticalAnalysisId: '1',
+    criticalAnalysis: mockCriticalAnalyses.find((a: CriticalAnalysis) => a.id === '1'),
     photos: [],
     isActive: true,
     createdAt: '2026-01-15T10:00:00Z',
@@ -35,7 +38,8 @@ let equipments: Equipment[] = [
     technology: 'Instrumentação de Pressão',
     requirement: 'Verificação semestral',
     scope: '<p>Manômetro com range 0-200 bar, classe 0,5, conexão 1/2 BSP.</p>',
-    criticalAnalysis: '<p>Risco moderado por sobrepressão; manter dentro da faixa nominal e inspecionar conexões.</p>',
+    criticalAnalysisId: '2',
+    criticalAnalysis: mockCriticalAnalyses.find((a: CriticalAnalysis) => a.id === '2'),
     photos: [],
     isActive: true,
     createdAt: '2026-02-10T14:00:00Z',
@@ -50,7 +54,8 @@ let equipments: Equipment[] = [
     technology: 'Instrumentação Elétrica',
     requirement: 'Calibração trimestral',
     scope: '<p>Multímetro digital de bancada, 6,5 dígitos, medição de Tensão/Corrente/Resistência.</p>',
-    criticalAnalysis: '<p>Risco baixo, restrito a manuseio elétrico e validação de pontas de prova antes do uso.</p>',
+    criticalAnalysisId: '3',
+    criticalAnalysis: mockCriticalAnalyses.find((a: CriticalAnalysis) => a.id === '3'),
     photos: [],
     isActive: false,
     createdAt: '2026-03-05T09:00:00Z',
@@ -105,6 +110,9 @@ export const mockEquipmentAdapter: EquipmentAdapter = {
     const manufacturer = mockManufacturers.find(
       (m: Manufacturer) => m.id === data.manufacturerId,
     )
+    const criticalAnalysis = mockCriticalAnalyses.find(
+      (a: CriticalAnalysis) => a.id === data.criticalAnalysisId,
+    )
     const equipment: Equipment = {
       id: String(nextId++),
       name: data.name,
@@ -114,7 +122,8 @@ export const mockEquipmentAdapter: EquipmentAdapter = {
       technology: data.technology,
       requirement: data.requirement,
       scope: data.scope,
-      criticalAnalysis: data.criticalAnalysis,
+      criticalAnalysisId: data.criticalAnalysisId,
+      criticalAnalysis,
       photos: data.photos.map((p, index) => ({
         ...p,
         id: `photo-${nextId}-${index}`,
@@ -151,6 +160,11 @@ export const mockEquipmentAdapter: EquipmentAdapter = {
     if (data.manufacturerId) {
       updated.manufacturer = mockManufacturers.find(
         (m: Manufacturer) => m.id === data.manufacturerId,
+      )
+    }
+    if (data.criticalAnalysisId) {
+      updated.criticalAnalysis = mockCriticalAnalyses.find(
+        (a: CriticalAnalysis) => a.id === data.criticalAnalysisId,
       )
     }
     equipments[index] = updated
