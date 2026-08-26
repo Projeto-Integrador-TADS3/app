@@ -5,6 +5,7 @@ interface UIStore {
   equipmentManufacturerFilter: string | null
   showInactiveEquipments: boolean
   selectedPhotos: string[]
+  isCreateCriticalAnalysisOpen: boolean
 
   setSearch: (search: string) => void
   setManufacturerFilter: (id: string | null) => void
@@ -13,6 +14,8 @@ interface UIStore {
   removePhoto: (index: number) => void
   clearPhotos: () => void
   resetFilters: () => void
+  openCreateCriticalAnalysis: () => void
+  closeCreateCriticalAnalysis: () => void
 }
 
 export const useUIStore = create<UIStore>((set) => ({
@@ -20,6 +23,7 @@ export const useUIStore = create<UIStore>((set) => ({
   equipmentManufacturerFilter: null,
   showInactiveEquipments: false,
   selectedPhotos: [],
+  isCreateCriticalAnalysisOpen: false,
 
   setSearch: (search) => set({ equipmentSearch: search }),
   setManufacturerFilter: (id) => set({ equipmentManufacturerFilter: id }),
@@ -41,4 +45,6 @@ export const useUIStore = create<UIStore>((set) => ({
       equipmentManufacturerFilter: null,
       showInactiveEquipments: false,
     }),
+  openCreateCriticalAnalysis: () => set({ isCreateCriticalAnalysisOpen: true }),
+  closeCreateCriticalAnalysis: () => set({ isCreateCriticalAnalysisOpen: false }),
 }))

@@ -5,6 +5,7 @@ import { ActivityIndicator } from 'react-native'
 
 import { Container } from '@/components/container'
 import { EquipmentForm } from '@/components/equipment/equipment-form'
+import { CreateCriticalAnalysisModal } from '@/components/critical-analysis/create-critical-analysis-modal'
 import { useEquipment, useUpdateEquipment } from '@/hooks/use-equipments'
 import { useUIStore } from '@/stores/ui-store'
 import { useEffect } from 'react'
@@ -90,6 +91,7 @@ export default function EditEquipmentScreen() {
         }
         isSubmitting={updateMutation.isPending}
       />
+      <CreateCriticalAnalysisModal />
     </Container>
   )
 }

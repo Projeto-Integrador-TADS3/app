@@ -16,7 +16,8 @@ export interface Equipment {
   technology: string
   requirement: string
   scope: string
-  criticalAnalysis: string
+  criticalAnalysisId: string
+  criticalAnalysis?: CriticalAnalysis
   photos: EquipmentPhoto[]
   isActive: boolean
   createdAt: string
@@ -25,7 +26,7 @@ export interface Equipment {
 
 export type CreateEquipmentDTO = Omit<
   Equipment,
-  'id' | 'manufacturer' | 'photos' | 'isActive' | 'createdAt' | 'updatedAt'
+  'id' | 'manufacturer' | 'criticalAnalysis' | 'photos' | 'isActive' | 'createdAt' | 'updatedAt'
 > & {
   photos: Omit<EquipmentPhoto, 'id'>[]
 }
@@ -64,6 +65,16 @@ export interface Manufacturer {
 }
 
 export type CreateManufacturerDTO = Omit<Manufacturer, 'id'>
+
+// ========== Critical Analysis ==========
+
+export interface CriticalAnalysis {
+  id: string
+  title: string
+  content: string
+}
+
+export type CreateCriticalAnalysisDTO = Omit<CriticalAnalysis, 'id'>
 
 // ========== Pagination ==========
 
