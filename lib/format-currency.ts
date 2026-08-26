@@ -1,14 +1,20 @@
-export function formatCurrency(cents: number): string {
-  const reais = cents / 100
-  return reais.toLocaleString('pt-BR', {
+export function formatCurrency(value: number): string {
+  return value.toLocaleString('pt-BR', {
     style: 'currency',
     currency: 'BRL',
   })
 }
 
-export function parseCurrencyToCents(formatted: string): number {
+export function formatCurrencyInput(value: number): string {
+  return value.toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+}
+
+export function parseCurrencyValue(formatted: string): number {
   const cleaned = formatted.replace(/[^\d,]/g, '').replace(',', '.')
-  return Math.round(parseFloat(cleaned) * 100)
+  return Math.round(parseFloat(cleaned) * 100) / 100
 }
 
 export function applyCurrencyMask(value: string): string {

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform, ScrollView } from 'react-native'
 import { cn } from 'heroui-native'
 import type { Service } from '@/services/equipment'
-import { applyCurrencyMask, parseCurrencyToCents } from '@/lib/format-currency'
+import { applyCurrencyMask, formatCurrencyInput, parseCurrencyValue } from '@/lib/format-currency'
 
 type ServiceFormData = {
   description: string
@@ -26,7 +26,7 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
   const [form, setForm] = useState<ServiceFormData>({
     description: initialData?.description ?? '',
     type: initialData?.type ?? 'Interno',
-    price: initialData ? applyCurrencyMask(String(initialData.price)) : '',
+    price: initialData ? formatCurrencyInput(initialData.price) : '',
     deadlineDays: initialData?.deadlineDays?.toString() ?? '',
   })
   const [errors, setErrors] = useState<Partial<Record<keyof ServiceFormData, string>>>({})
@@ -36,7 +36,7 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
       setForm({
         description: initialData.description,
         type: initialData.type,
-        price: applyCurrencyMask(String(initialData.price)),
+        price: formatCurrencyInput(initialData.price),
         deadlineDays: initialData.deadlineDays.toString(),
       })
     }
@@ -59,7 +59,7 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
     onSubmit({
       description: form.description.trim(),
       type: form.type,
-      price: parseCurrencyToCents(form.price),
+      price: parseCurrencyValue(form.price),
       deadlineDays: parseInt(form.deadlineDays, 10),
     })
   }
