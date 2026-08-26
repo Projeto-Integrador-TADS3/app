@@ -16,7 +16,7 @@ export interface Equipment {
   technology: string
   requirement: string
   scope: string
-  riskAnalysis: string
+  criticalAnalysis: string
   photos: EquipmentPhoto[]
   isActive: boolean
   createdAt: string

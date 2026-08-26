@@ -33,33 +33,36 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
     initialData?.manufacturerId ?? '',
   )
   const [model, setModel] = useState(initialData?.model ?? '')
-  const [technology, setTechnology] = useState(initialData?.technology ?? '')
   const [requirement, setRequirement] = useState(initialData?.requirement ?? '')
-  const [riskAnalysis, setRiskAnalysis] = useState(initialData?.riskAnalysis ?? '')
+  const [criticalAnalysis, setCriticalAnalysis] = useState(initialData?.criticalAnalysis ?? '')
+  const technologyEditorRef = useRef<RichTextEditorRef>(null)
   const scopeEditorRef = useRef<RichTextEditorRef>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const selectedPhotos = useUIStore((s) => s.selectedPhotos)
 
-  const validate = useCallback((): boolean => {
+  const validate = useCallback(async (): Promise<boolean> => {
     const newErrors: Record<string, string> = {}
     if (!name.trim()) newErrors.name = 'Nome é obrigatório'
     if (!manufacturerId) newErrors.manufacturerId = 'Fabricante é obrigatório'
     if (!model.trim()) newErrors.model = 'Modelo é obrigatório'
-    if (!technology.trim()) newErrors.technology = 'Tecnologia é obrigatória'
+    const technologyHTML = await technologyEditorRef.current?.getHTML() ?? ''
+    const technologyText = technologyHTML.replace(/<[^>]*>/g, '').trim()
+    if (!technologyText) newErrors.technology = 'Tecnologia é obrigatória'
     if (requirement.length > 40) newErrors.requirement = 'Máximo 40 caracteres'
-    if (!riskAnalysis.trim()) newErrors.riskAnalysis = 'Risco é obrigatório'
+    if (!criticalAnalysis.trim()) newErrors.criticalAnalysis = 'Análise crítica é obrigatória'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
-  }, [name, manufacturerId, model, technology, requirement, riskAnalysis])
+  }, [name, manufacturerId, model, requirement, criticalAnalysis])
 
   const handleSubmit = async () => {
-    if (!validate()) {
+    if (!(await validate())) {
       if (Platform.OS === 'ios') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
       }
       return
     }
 
+    const technologyHTML = await technologyEditorRef.current?.getHTML() ?? ''
     const scopeHTML = await scopeEditorRef.current?.getHTML() ?? ''
     const photos = selectedPhotos.map((uri, index) => ({
       uri,
@@ -71,10 +74,10 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
       name: name.trim(),
       manufacturerId,
       model: model.trim(),
-      technology: technology.trim(),
+      technology: technologyHTML,
       requirement: requirement.trim(),
       scope: scopeHTML,
-      riskAnalysis: riskAnalysis.trim(),
+      criticalAnalysis: criticalAnalysis.trim(),
       photos,
     })
   }
@@ -164,18 +167,11 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
             <Text className="text-sm font-medium text-foreground">
               Tecnologia *
             </Text>
-            <TextInput
-              placeholder="Ex: Instrumentação de Pressão"
-              placeholderTextColor="#999"
-              value={technology}
-              onChangeText={(v) => {
-                setTechnology(v)
-                clearError('technology')
-              }}
-              className={cn(
-                'bg-card border rounded-lg px-4 py-3 text-foreground',
-                errors.technology ? 'border-destructive' : 'border-border',
-              )}
+            <RichTextEditor
+              ref={technologyEditorRef}
+              initialContent={initialData?.technology}
+              placeholder="Descreva a distinção de modelos, especificações e características..."
+              error={!!errors.technology}
             />
             {errors.technology && (
               <Text className="text-xs text-destructive">{errors.technology}</Text>
@@ -220,30 +216,30 @@ export function EquipmentForm({ initialData, onSubmit, isSubmitting }: Props) {
             )}
           </View>
 
-          {/* Risk Analysis */}
+          {/* Critical Analysis */}
           <View className="gap-1.5">
             <Text className="text-sm font-medium text-foreground">
-              Análise de risco *
+              Análise crítica *
             </Text>
             <TextInput
-              placeholder="Descreva os riscos e cuidados do equipamento..."
+              placeholder="Descreva a análise crítica do equipamento..."
               placeholderTextColor="#999"
-              value={riskAnalysis}
+              value={criticalAnalysis}
               onChangeText={(v) => {
-                setRiskAnalysis(v)
-                clearError('riskAnalysis')
+                setCriticalAnalysis(v)
+                clearError('criticalAnalysis')
               }}
               multiline
               textAlignVertical="top"
               style={{ minHeight: 112 }}
               className={cn(
                 'bg-card border rounded-lg px-4 py-3 text-foreground',
-                errors.riskAnalysis ? 'border-destructive' : 'border-border',
+                errors.criticalAnalysis ? 'border-destructive' : 'border-border',
               )}
             />
-            {errors.riskAnalysis && (
+            {errors.criticalAnalysis && (
               <Text className="text-xs text-destructive">
-                {errors.riskAnalysis}
+                {errors.criticalAnalysis}
               </Text>
             )}
           </View>

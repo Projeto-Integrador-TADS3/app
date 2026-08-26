@@ -17,7 +17,7 @@ type RawEquipment = {
   technology: string
   requirement: string
   scope: string
-  riskAnalysis: string
+  criticalAnalysis: string
   isActive: boolean
 }
 
@@ -46,7 +46,7 @@ function adaptEquipment(raw: RawEquipment & { photos?: RawEquipmentPhoto[] }): E
     technology: raw.technology,
     requirement: raw.requirement,
     scope: raw.scope,
-    riskAnalysis: raw.riskAnalysis,
+    criticalAnalysis: raw.criticalAnalysis,
     isActive: raw.isActive,
     photos: (raw.photos ?? []).map(adaptPhoto),
     createdAt: new Date().toISOString(),
@@ -113,7 +113,7 @@ export const apiEquipmentAdapter: EquipmentAdapter = {
       technology: data.technology,
       requirement: data.requirement,
       scope: data.scope,
-      riskAnalysis: data.riskAnalysis,
+      criticalAnalysis: data.criticalAnalysis,
       isActive: true,
     })
 
@@ -145,7 +145,7 @@ export const apiEquipmentAdapter: EquipmentAdapter = {
       technology: data.technology,
       requirement: data.requirement,
       scope: data.scope,
-      riskAnalysis: data.riskAnalysis,
+      criticalAnalysis: data.criticalAnalysis,
     })
 
     // 3. POST local-URI photos (file:// or content://) that aren't yet uploaded.
