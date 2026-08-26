@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { View, Text, TextInput, Pressable, FlatList } from 'react-native'
+import { View, Text, TextInput, Pressable, ScrollView } from 'react-native'
 import { cn } from 'heroui-native'
 import { withUniwind } from 'uniwind'
 import { Ionicons } from '@expo/vector-icons'
 
 import type { Manufacturer } from '@/services/equipment'
 import { useManufacturers } from '@/hooks/use-manufacturers'
-import { useUIStore } from '@/stores/ui-store'
 
 const StyledIonicons = withUniwind(Ionicons)
 
@@ -19,7 +18,6 @@ export function ManufacturerSelect({ value, onChange }: Props) {
   const [search, setSearch] = useState('')
   const [isOpen, setIsOpen] = useState(false)
   const { data: manufacturers } = useManufacturers()
-  const { openCreateManufacturer } = useUIStore()
 
   const selected = manufacturers?.find((m: Manufacturer) => m.id === value)
   const filtered = manufacturers?.filter((m: Manufacturer) =>
@@ -62,11 +60,15 @@ export function ManufacturerSelect({ value, onChange }: Props) {
               className="text-sm text-foreground py-1"
             />
           </View>
-          <FlatList
-            data={filtered}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
+          <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+            {filtered?.length === 0 && (
+              <Text className="px-4 py-3 text-sm text-muted-foreground">
+                Nenhum fabricante encontrado
+              </Text>
+            )}
+            {filtered?.map((item) => (
               <Pressable
+                key={item.id}
                 onPress={() => {
                   onChange(item.id, item.name)
                   setIsOpen(false)
@@ -88,26 +90,8 @@ export function ManufacturerSelect({ value, onChange }: Props) {
                   {item.name}
                 </Text>
               </Pressable>
-            )}
-            ListFooterComponent={
-              <Pressable
-                onPress={() => {
-                  setIsOpen(false)
-                  openCreateManufacturer()
-                }}
-                className="flex-row items-center gap-2 px-4 py-3"
-              >
-                <StyledIonicons
-                  name="add-circle-outline"
-                  size={18}
-                  className="text-primary"
-                />
-                <Text className="text-sm text-primary font-medium">
-                  Criar novo fabricante
-                </Text>
-              </Pressable>
-            }
-          />
+            ))}
+          </ScrollView>
         </View>
       )}
     </View>

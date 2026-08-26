@@ -1,68 +1,148 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Card, useThemeColor } from "heroui-native";
-import { Text, View } from "react-native";
+import { ActivityIndicator, RefreshControl, Text, View } from "react-native";
 
 import { Container } from "@/components/container";
+import { useSession } from "@/contexts/auth-context";
+import { useDashboardSummary } from "@/hooks/use-dashboard";
+import { formatCurrency } from "@/lib/format-currency";
+
+const isEngenheiro = (role?: string) => role === "Engenheiro";
+
+function MetricTile({
+  icon,
+  label,
+  value,
+  hint,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  value: string;
+  hint?: string;
+}) {
+  return (
+    <View className="w-1/2 p-1.5">
+      <Card variant="secondary" className="rounded-2xl border border-border p-4">
+        <Ionicons name={icon} size={18} className="text-primary" />
+        <Text className="mt-2 text-xs text-muted-foreground">{label}</Text>
+        <Text className="mt-0.5 text-xl font-bold text-foreground">{value}</Text>
+        {hint && <Text className="mt-0.5 text-[11px] text-muted-foreground">{hint}</Text>}
+      </Card>
+    </View>
+  );
+}
 
 export default function Home() {
   const background = useThemeColor("background");
   const foreground = useThemeColor("foreground");
+  const { session } = useSession();
+  const role = session?.user.role;
+  const { data: summary, isLoading, isRefetching, refetch, isError } = useDashboardSummary();
+
+  const displayPrice = (value: number) => (isEngenheiro(role) ? "—" : formatCurrency(value));
 
   return (
-    <Container className="p-6" style={{ backgroundColor: background }}>
-      <View className="flex-1 justify-center">
-        <View className="absolute -top-10 -right-8 h-36 w-36 rounded-full bg-primary/15" />
-        <View className="absolute bottom-16 -left-12 h-44 w-44 rounded-full bg-foreground/5" />
-
-        <Card variant="secondary" className="p-6 rounded-3xl border border-border overflow-hidden">
-          <View className="flex-row items-center justify-between mb-6">
-            <View className="flex-row items-center gap-3">
-              <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary">
-                <Ionicons name="construct" size={24} color="#ffffff" />
-              </View>
-              <View>
-                <Text className="text-sm font-medium text-muted-foreground">PI App</Text>
-                <Text className="text-2xl font-bold text-foreground">Painel inicial</Text>
-              </View>
-            </View>
-
-            <View className="rounded-full bg-primary/10 px-3 py-1">
-            </View>
-          </View>
-
-          <Text className="text-base leading-6 text-muted-foreground mb-6">
-            A área principal da aplicação está sendo preparada. Enquanto isso, você já pode
-            navegar pelos equipamentos, fabricantes e cadastros disponíveis no menu lateral.
-          </Text>
-
-          <View className="gap-3">
-            <View className="flex-row items-center gap-3 rounded-2xl bg-card px-4 py-3">
-              <View className="h-8 w-8 items-center justify-center rounded-full bg-emerald-500/15">
-                <Ionicons name="checkmark-circle" size={18} color="#16a34a" />
-              </View>
-              <Text className="flex-1 text-sm text-foreground">
-                Cadastro e edição de equipamentos já disponíveis.
-              </Text>
-            </View>
-
-            <View className="flex-row items-center gap-3 rounded-2xl bg-card px-4 py-3">
-              <View className="h-8 w-8 items-center justify-center rounded-full bg-sky-500/15">
-                <Ionicons name="layers-outline" size={18} color="#0284c7" />
-              </View>
-              <Text className="flex-1 text-sm text-foreground">
-                Novas telas e indicadores serão adicionados em breve.
-              </Text>
-            </View>
-          </View>
-
-          <View className="mt-6 rounded-2xl bg-primary/5 px-4 py-4 border border-primary/10">
-            <Text className="text-sm font-semibold text-foreground mb-1">Próxima etapa</Text>
-            <Text className="text-sm leading-5 text-muted-foreground">
-              Esta tela vai concentrar os atalhos e métricas principais da solução.
-            </Text>
-          </View>
-        </Card>
+    <Container
+      className="p-4"
+      style={{ backgroundColor: background }}
+      scrollViewProps={{
+        refreshControl: <RefreshControl refreshing={isRefetching} onRefresh={refetch} />,
+      }}
+    >
+      <View className="mb-4 flex-row items-center gap-3">
+        <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary">
+          <Ionicons name="stats-chart" size={22} color="#ffffff" />
+        </View>
+        <View>
+          <Text className="text-sm font-medium text-muted-foreground">PI App</Text>
+          <Text className="text-2xl font-bold text-foreground">Painel</Text>
+        </View>
       </View>
+
+      {isLoading && (
+        <View className="items-center py-12">
+          <ActivityIndicator size="large" color={foreground} />
+        </View>
+      )}
+
+      {!isLoading && isError && (
+        <Card variant="secondary" className="rounded-2xl border border-border p-4">
+          <Text className="text-sm text-muted-foreground">
+            Não foi possível carregar os dados do painel.
+          </Text>
+        </Card>
+      )}
+
+      {!isLoading && summary && (
+        <>
+          <View className="-m-1.5 flex-row flex-wrap">
+            <MetricTile
+              icon="document-text"
+              label="Propostas"
+              value={String(summary.totalProposals)}
+              hint={`${summary.issuedProposals} emitidas`}
+            />
+            <MetricTile
+              icon="checkmark-circle"
+              label="Aprovadas"
+              value={String(summary.approvedProposals)}
+              hint={`${summary.rejectedProposals} reprovadas`}
+            />
+            <MetricTile
+              icon="construct"
+              label="Equipamentos ativos"
+              value={`${summary.activeEquipments}/${summary.totalEquipments}`}
+              hint={`${summary.totalServices} serviços`}
+            />
+            <MetricTile
+              icon="layers"
+              label="Serviços externos"
+              value={String(summary.externalServices)}
+              hint={`${summary.internalServices} internos`}
+            />
+            <MetricTile
+              icon="cash"
+              label="Valor em propostas"
+              value={displayPrice(summary.totalRevenue)}
+            />
+            <MetricTile
+              icon="trending-up"
+              label="Receita aprovada"
+              value={displayPrice(summary.approvedRevenue)}
+            />
+          </View>
+
+          <Text className="mb-2 mt-4 text-sm font-semibold text-foreground">
+            Propostas recentes
+          </Text>
+          {summary.recentProposals.length === 0 ? (
+            <Card variant="secondary" className="rounded-2xl border border-border p-4">
+              <Text className="text-sm text-muted-foreground">Nenhuma proposta recente.</Text>
+            </Card>
+          ) : (
+            <View className="gap-2">
+              {summary.recentProposals.map((proposal) => (
+                <View
+                  key={proposal.id}
+                  className="flex-row items-center justify-between rounded-xl border border-border bg-card px-4 py-3"
+                >
+                  <View className="flex-1 pr-3">
+                    <Text className="text-sm font-medium text-foreground" numberOfLines={1}>
+                      {proposal.clientName}
+                    </Text>
+                    <Text className="text-xs text-muted-foreground">
+                      {proposal.itemsCount} itens
+                    </Text>
+                  </View>
+                  <Text className="text-sm font-semibold text-foreground">
+                    {displayPrice(proposal.totalPrice)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
+        </>
+      )}
     </Container>
   );
 }

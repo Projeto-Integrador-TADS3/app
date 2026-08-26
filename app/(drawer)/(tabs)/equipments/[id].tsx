@@ -1,4 +1,4 @@
-import { Alert, View, Text, Pressable, FlatList, ActivityIndicator } from 'react-native'
+import { Alert, View, Text, Pressable, ActivityIndicator } from 'react-native'
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router'
 import { withUniwind } from 'uniwind'
 import { Ionicons } from '@expo/vector-icons'
@@ -9,6 +9,7 @@ import { EquipmentPhotos } from '@/components/equipment/equipment-photos'
 import { HtmlViewer } from '@/components/equipment/html-viewer'
 import { ServiceCard } from '@/components/service/service-card'
 import { useEquipment, useToggleEquipment } from '@/hooks/use-equipments'
+import { useManufacturers } from '@/hooks/use-manufacturers'
 import { useServices } from '@/hooks/use-services'
 
 const StyledIonicons = withUniwind(Ionicons)
@@ -21,7 +22,12 @@ export default function EquipmentDetailScreen() {
 
   const { data: equipment, isLoading } = useEquipment(id)
   const { data: services } = useServices(id)
+  const { data: manufacturers } = useManufacturers()
   const toggleMutation = useToggleEquipment()
+
+  const manufacturerName =
+    equipment?.manufacturer?.name ??
+    manufacturers?.find((m) => m.id === equipment?.manufacturerId)?.name
 
   const handleToggle = () => {
     if (!equipment) return
@@ -97,7 +103,7 @@ export default function EquipmentDetailScreen() {
               {equipment.name}
             </Text>
             <Text className="text-sm text-muted-foreground">
-              {equipment.manufacturer?.name} - {equipment.model}
+              {[manufacturerName, equipment.model].filter(Boolean).join(' - ')}
             </Text>
           </View>
           <Pressable
@@ -128,13 +134,13 @@ export default function EquipmentDetailScreen() {
           </View>
         ) : null}
 
-        {/* Risk analysis */}
-        {equipment.riskAnalysis ? (
+        {/* Critical analysis */}
+        {equipment.criticalAnalysis ? (
           <View className="bg-card border border-border rounded-lg p-3">
             <Text className="text-xs text-muted-foreground mb-1">
-              Análise de risco
+              Análise crítica
             </Text>
-            <HtmlViewer html={equipment.riskAnalysis} />
+            <HtmlViewer html={equipment.criticalAnalysis} />
           </View>
         ) : null}
 
@@ -175,11 +181,10 @@ export default function EquipmentDetailScreen() {
           </View>
 
           {services && services.length > 0 ? (
-            <FlatList
-              data={services}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item }) => (
+            <View className="gap-2">
+              {services.map((item) => (
                 <ServiceCard
+                  key={item.id}
                   service={item}
                   onPress={() =>
                     router.push(
@@ -187,10 +192,8 @@ export default function EquipmentDetailScreen() {
                     )
                   }
                 />
-              )}
-              scrollEnabled={false}
-              contentContainerStyle={{ gap: 8 }}
-            />
+              ))}
+            </View>
           ) : (
             <View className="items-center py-6 bg-muted/30 rounded-lg">
               <StyledIonicons
