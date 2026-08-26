@@ -12,6 +12,7 @@ import { useEquipment, useToggleEquipment } from '@/hooks/use-equipments'
 import { useManufacturers } from '@/hooks/use-manufacturers'
 import { useCriticalAnalyses } from '@/hooks/use-critical-analyses'
 import { useServices } from '@/hooks/use-services'
+import { useErrorToast } from '@/hooks/use-error-toast'
 
 const StyledIonicons = withUniwind(Ionicons)
 
@@ -25,7 +26,8 @@ export default function EquipmentDetailScreen() {
   const { data: services } = useServices(id)
   const { data: manufacturers } = useManufacturers()
   const { data: criticalAnalyses } = useCriticalAnalyses()
-  const toggleMutation = useToggleEquipment()
+  const showError = useErrorToast()
+  const toggleMutation = useToggleEquipment({ onError: showError })
 
   const manufacturerName =
     equipment?.manufacturer?.name ??

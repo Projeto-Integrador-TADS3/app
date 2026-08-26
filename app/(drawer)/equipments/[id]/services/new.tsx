@@ -1,4 +1,4 @@
-import { Alert, Pressable } from 'react-native'
+import { Pressable } from 'react-native'
 import { useRouter, useLocalSearchParams, useNavigation } from 'expo-router'
 import { useThemeColor } from 'heroui-native'
 import { Ionicons } from '@expo/vector-icons'
@@ -7,6 +7,7 @@ import { useEffect } from 'react'
 import { Container } from '@/components/container'
 import { ServiceForm } from '@/components/service/service-form'
 import { useCreateService } from '@/hooks/use-services'
+import { useErrorToast } from '@/hooks/use-error-toast'
 
 export default function NewServiceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -14,6 +15,7 @@ export default function NewServiceScreen() {
   const navigation = useNavigation()
   const themeColorForeground = useThemeColor('foreground')
   const themeColorBackground = useThemeColor('background')
+  const showError = useErrorToast()
 
   const goBackToEquipment = () => {
     router.replace(`/(drawer)/(tabs)/equipments/${id}` as any)
@@ -37,9 +39,7 @@ export default function NewServiceScreen() {
     onSuccess: () => {
       goBackToEquipment()
     },
-    onError: (error) => {
-      Alert.alert('Erro', error.message)
-    },
+    onError: showError,
   })
 
   return (
