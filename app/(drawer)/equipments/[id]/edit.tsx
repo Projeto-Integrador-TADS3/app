@@ -1,4 +1,4 @@
-import { View, Alert } from 'react-native'
+import { View } from 'react-native'
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router'
 import { useThemeColor } from 'heroui-native'
 import { ActivityIndicator } from 'react-native'
@@ -7,6 +7,7 @@ import { Container } from '@/components/container'
 import { EquipmentForm } from '@/components/equipment/equipment-form'
 import { CreateCriticalAnalysisModal } from '@/components/critical-analysis/create-critical-analysis-modal'
 import { useEquipment, useUpdateEquipment } from '@/hooks/use-equipments'
+import { useErrorToast } from '@/hooks/use-error-toast'
 import { useUIStore } from '@/stores/ui-store'
 import { useEffect } from 'react'
 
@@ -17,6 +18,7 @@ export default function EditEquipmentScreen() {
   const themeColorBackground = useThemeColor('background')
   const clearPhotos = useUIStore((s) => s.clearPhotos)
   const addPhoto = useUIStore((s) => s.addPhoto)
+  const showError = useErrorToast()
 
   const { data: equipment, isLoading } = useEquipment(id)
   const photoUris = equipment?.photos?.map((p) => p.uri).join('|') ?? ''
@@ -36,9 +38,7 @@ export default function EditEquipmentScreen() {
       clearPhotos()
       router.back()
     },
-    onError: (error) => {
-      Alert.alert('Erro', error.message)
-    },
+    onError: showError,
   })
 
   if (isLoading) {
