@@ -1,5 +1,6 @@
-import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
-import type { ApiRequestConfig, ApiError, RequestOptions, HttpMethod } from './types';
+import axios, { type AxiosInstance, type AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import type { ApiRequestConfig, ApiErrorData, RequestOptions, HttpMethod } from './types';
+import { ApiError } from './types';
 import { tokenStorage } from './storage';
 import { handleApiError } from './error-handler';
 
@@ -218,7 +219,15 @@ export async function request<T = unknown, TData = unknown, TParams = unknown>(
   } catch (error) {
     // Handle errors unless skipErrorHandler is set
     if (!options.skipErrorHandler) {
-      throw new Error(handleApiError(error));
+      // Only normalize when a response actually came back — network/timeout
+      // failures (no response) must stay raw AxiosErrors so getErrorMessage's
+      // isNetworkError/isTimeoutError checks (which key off AxiosError.code)
+      // still recognize them.
+      const normalized =
+        axios.isAxiosError<ApiErrorData>(error) && error.response
+          ? ApiError.fromAxiosError(error as AxiosError<ApiErrorData>)
+          : error;
+      throw new Error(handleApiError(normalized));
     }
     throw error;
   }
