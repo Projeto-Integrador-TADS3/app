@@ -17,6 +17,7 @@ type Props = {
   initialContent?: string
   placeholder?: string
   error?: boolean
+  onChange?: () => void
 }
 
 const lightCss = `
@@ -124,10 +125,11 @@ const editorTheme = {
 }
 
 export const RichTextEditor = forwardRef<RichTextEditorRef, Props>(
-  ({ initialContent, placeholder, error }, ref) => {
+  ({ initialContent, placeholder, error, onChange }, ref) => {
     const editor = useEditorBridge({
       initialContent: initialContent || '<p></p>',
       avoidIosKeyboard: true,
+      onChange,
       theme: editorTheme,
       bridgeExtensions: [
         ...TenTapStartKit,

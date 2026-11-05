@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform, ScrollView } from 'react-native'
 import { cn } from 'heroui-native'
 import type { Service } from '@/services/equipment'
-import { applyCurrencyMask, formatCurrencyInput, parseCurrencyValue } from '@/lib/format-currency'
 import { useSession } from '@/contexts/auth-context'
 
 const isEngenheiro = (role?: string) => role === 'Engenheiro'
@@ -10,7 +9,6 @@ const isEngenheiro = (role?: string) => role === 'Engenheiro'
 type ServiceFormData = {
   description: string
   type: 'Interno' | 'Externo'
-  price: string
   deadlineDays: string
 }
 
@@ -19,7 +17,6 @@ type Props = {
   onSubmit: (data: {
     description: string
     type: 'Interno' | 'Externo'
-    price: number
     deadlineDays: number
   }) => void
   isSubmitting?: boolean
@@ -33,7 +30,6 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
   const [form, setForm] = useState<ServiceFormData>({
     description: initialData?.description ?? '',
     type: initialData?.type ?? (isEngineerOnly ? 'Externo' : 'Interno'),
-    price: initialData ? formatCurrencyInput(initialData.price) : '',
     deadlineDays: initialData?.deadlineDays?.toString() ?? '',
   })
   const [errors, setErrors] = useState<Partial<Record<keyof ServiceFormData, string>>>({})
@@ -43,7 +39,6 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
       setForm({
         description: initialData.description,
         type: initialData.type,
-        price: formatCurrencyInput(initialData.price),
         deadlineDays: initialData.deadlineDays.toString(),
       })
     }
@@ -52,7 +47,6 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
   const validate = (): boolean => {
     const newErrors: Partial<Record<keyof ServiceFormData, string>> = {}
     if (!form.description.trim()) newErrors.description = 'Descrição é obrigatória'
-    if (!isEngineerOnly && !form.price) newErrors.price = 'Preço é obrigatório'
     if (!form.deadlineDays) newErrors.deadlineDays = 'Prazo é obrigatório'
     if (form.deadlineDays && (parseInt(form.deadlineDays, 10) <= 0 || isNaN(parseInt(form.deadlineDays, 10)))) {
       newErrors.deadlineDays = 'Prazo deve ser maior que 0'
@@ -66,7 +60,6 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
     onSubmit({
       description: form.description.trim(),
       type: isEngineerOnly ? 'Externo' : form.type,
-      price: isEngineerOnly ? 0 : parseCurrencyValue(form.price),
       deadlineDays: parseInt(form.deadlineDays, 10),
     })
   }
@@ -165,29 +158,6 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
                   )
                 })}
               </View>
-            </View>
-          )}
-
-          {/* Price */}
-          {!isEngineerOnly && (
-            <View className="gap-1.5">
-              <Text className="text-sm font-medium text-foreground">
-                Preço (R$) *
-              </Text>
-              <TextInput
-                placeholder="0,00"
-                placeholderTextColor="#999"
-                value={form.price}
-                onChangeText={(v) => updateField('price', applyCurrencyMask(v.replace(/[^\d]/g, '')))}
-                keyboardType="number-pad"
-                className={cn(
-                  'bg-card border rounded-lg px-4 py-3 text-foreground',
-                  errors.price ? 'border-destructive' : 'border-border',
-                )}
-              />
-              {errors.price && (
-                <Text className="text-xs text-destructive">{errors.price}</Text>
-              )}
             </View>
           )}
 

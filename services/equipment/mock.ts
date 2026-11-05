@@ -19,7 +19,11 @@ let equipments: Equipment[] = [
     manufacturerId: '1',
     manufacturer: mockManufacturers.find((m: Manufacturer) => m.id === '1'),
     model: 'TQ-500',
-    technology: 'Instrumentação Mecânica',
+    technologies: [
+      { id: 't1', name: 'Principal', description: '<p>Instrumentação Mecânica</p>' },
+      { id: 't2', name: 'Torque dinâmico', description: '<p>Medição de torque em regime dinâmico.</p>' },
+    ],
+    version: 2,
     requirement: 'Calibração anual obrigatória',
     scope: '<p>Torqueímetro digital com display LCD, faixa de 2 a 500 Nm, resolução 0,1 Nm.</p>',
     criticalAnalysisId: '1',
@@ -35,7 +39,10 @@ let equipments: Equipment[] = [
     manufacturerId: '2',
     manufacturer: mockManufacturers.find((m: Manufacturer) => m.id === '2'),
     model: 'MN-200',
-    technology: 'Instrumentação de Pressão',
+    technologies: [
+      { id: 't3', name: 'Principal', description: '<p>Instrumentação de Pressão</p>' },
+    ],
+    version: 1,
     requirement: 'Verificação semestral',
     scope: '<p>Manômetro com range 0-200 bar, classe 0,5, conexão 1/2 BSP.</p>',
     criticalAnalysisId: '2',
@@ -51,7 +58,10 @@ let equipments: Equipment[] = [
     manufacturerId: '3',
     manufacturer: mockManufacturers.find((m: Manufacturer) => m.id === '3'),
     model: 'MM-8000',
-    technology: 'Instrumentação Elétrica',
+    technologies: [
+      { id: 't4', name: 'Principal', description: '<p>Instrumentação Elétrica</p>' },
+    ],
+    version: 1,
     requirement: 'Calibração trimestral',
     scope: '<p>Multímetro digital de bancada, 6,5 dígitos, medição de Tensão/Corrente/Resistência.</p>',
     criticalAnalysisId: '3',
@@ -119,7 +129,10 @@ export const mockEquipmentAdapter: EquipmentAdapter = {
       manufacturerId: data.manufacturerId,
       manufacturer,
       model: data.model,
-      technology: data.technology,
+      technologies: data.technologies.map((t, i) => ({
+        ...t,
+        id: t.id ?? `tech-${nextId}-${i}`,
+      })),
       requirement: data.requirement,
       scope: data.scope,
       criticalAnalysisId: data.criticalAnalysisId,
@@ -129,6 +142,7 @@ export const mockEquipmentAdapter: EquipmentAdapter = {
         id: `photo-${nextId}-${index}`,
       })),
       isActive: true,
+      version: 1,
       createdAt: now,
       updatedAt: now,
     }
@@ -155,6 +169,13 @@ export const mockEquipmentAdapter: EquipmentAdapter = {
                 : `photo-${id}-${Date.now()}-${i}`,
           }))
         : equipments[index].photos,
+      technologies: data.technologies
+        ? data.technologies.map((t, i) => ({
+            ...t,
+            id: t.id ?? `tech-${id}-${Date.now()}-${i}`,
+          }))
+        : equipments[index].technologies,
+      version: (equipments[index].version ?? 1) + 1,
       updatedAt: new Date().toISOString(),
     }
     if (data.manufacturerId) {

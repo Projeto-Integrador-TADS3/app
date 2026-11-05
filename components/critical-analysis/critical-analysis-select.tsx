@@ -6,6 +6,8 @@ import { Ionicons } from '@expo/vector-icons'
 
 import type { CriticalAnalysis } from '@/services/equipment'
 import { useCriticalAnalyses } from '@/hooks/use-critical-analyses'
+import { HtmlViewer } from '@/components/equipment/html-viewer'
+import { formatHours } from '@/lib/format-hours'
 import { useUIStore } from '@/stores/ui-store'
 
 const StyledIonicons = withUniwind(Ionicons)
@@ -50,6 +52,26 @@ export function CriticalAnalysisSelect({ value, onChange }: Props) {
         />
       </Pressable>
 
+      {/* Selected content */}
+      {selected && !isOpen && (
+        <View className="bg-card border border-border rounded-lg p-3 gap-2">
+          <View className="flex-row gap-4">
+            <Text className="text-xs text-muted-foreground">
+              Engenheiro: <Text className="text-foreground font-medium">{formatHours(selected.engineerHours)}</Text>
+            </Text>
+            <Text className="text-xs text-muted-foreground">
+              Técnico: <Text className="text-foreground font-medium">{formatHours(selected.technicianHours)}</Text>
+            </Text>
+          </View>
+          {selected.content ? (
+            <View>
+              <Text className="text-xs text-muted-foreground mb-1">Conteúdo</Text>
+              <HtmlViewer html={selected.content} />
+            </View>
+          ) : null}
+        </View>
+      )}
+
       {/* Dropdown */}
       {isOpen && (
         <View className="bg-card border border-border rounded-lg mt-1 max-h-48 overflow-hidden">
@@ -90,6 +112,9 @@ export function CriticalAnalysisSelect({ value, onChange }: Props) {
                   )}
                 >
                   {item.title}
+                </Text>
+                <Text className="text-xs text-muted-foreground">
+                  Eng. {formatHours(item.engineerHours)} · Téc. {formatHours(item.technicianHours)}
                 </Text>
               </Pressable>
             ))}

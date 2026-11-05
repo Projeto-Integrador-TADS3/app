@@ -8,6 +8,7 @@ import { Container } from '@/components/container'
 import { HtmlViewer } from '@/components/equipment/html-viewer'
 import { CreateCriticalAnalysisModal } from '@/components/critical-analysis/create-critical-analysis-modal'
 import { useCriticalAnalyses } from '@/hooks/use-critical-analyses'
+import { formatHours } from '@/lib/format-hours'
 import { useUIStore } from '@/stores/ui-store'
 
 const StyledIonicons = withUniwind(Ionicons)
@@ -54,9 +55,28 @@ export default function CriticalAnalysesScreen() {
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
               <View className="bg-card border border-border rounded-lg px-4 py-3 gap-1.5">
-                <Text className="text-foreground text-base font-semibold">
-                  {item.title}
-                </Text>
+                <View className="flex-row items-center justify-between gap-2">
+                  <Text className="flex-1 text-foreground text-base font-semibold">
+                    {item.title}
+                  </Text>
+                  {item.version ? (
+                    <Text className="text-xs text-muted-foreground">v{item.version}</Text>
+                  ) : null}
+                </View>
+                <View className="flex-row gap-2">
+                  <View className="flex-row items-center gap-1 bg-primary/10 px-2 py-0.5 rounded-full">
+                    <StyledIonicons name="person-outline" size={12} className="text-primary" />
+                    <Text className="text-xs font-medium text-primary">
+                      Engenheiro {formatHours(item.engineerHours)}
+                    </Text>
+                  </View>
+                  <View className="flex-row items-center gap-1 bg-muted px-2 py-0.5 rounded-full">
+                    <StyledIonicons name="construct-outline" size={12} className="text-muted-foreground" />
+                    <Text className="text-xs font-medium text-muted-foreground">
+                      Técnico {formatHours(item.technicianHours)}
+                    </Text>
+                  </View>
+                </View>
                 <HtmlViewer html={item.content} />
               </View>
             )}
