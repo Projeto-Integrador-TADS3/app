@@ -2,13 +2,15 @@ export interface DashboardStatusItem {
   status: number
   label: string
   count: number
-  revenue: number
+  /** Omitido para Engenheiro; o app não exibe. */
+  revenue?: number
 }
 
 export interface DashboardMonthItem {
   month: string
   count: number
-  revenue: number
+  /** Omitido para Engenheiro; o app não exibe. */
+  revenue?: number
 }
 
 export interface DashboardManufacturerItem {
@@ -25,7 +27,8 @@ export interface DashboardRecentProposal {
   userId: string
   userName: string
   status: number
-  totalPrice: number
+  /** Omitido para Engenheiro; o app não exibe. */
+  totalPrice?: number
   createdAt: string
   itemsCount: number
 }
@@ -35,9 +38,10 @@ export interface DashboardSummary {
   issuedProposals: number
   approvedProposals: number
   rejectedProposals: number
-  totalRevenue: number
-  approvedRevenue: number
-  averageTicket: number
+  /** Campos de valor: omitidos para Engenheiro; o app não exibe. */
+  totalRevenue?: number
+  approvedRevenue?: number
+  averageTicket?: number
   totalClients: number
   totalEquipments: number
   activeEquipments: number

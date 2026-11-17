@@ -56,6 +56,12 @@ export function EquipmentCard({ equipment, onPress }: Props) {
         <Text className="text-xs text-muted-foreground" numberOfLines={1}>
           Modelo: {equipment.model}
         </Text>
+        {equipment.technologies.length > 0 && (
+          <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+            {equipment.technologies.length === 1 ? 'Tecnologia' : 'Tecnologias'}:{' '}
+            {equipment.technologies.map((t) => t.name).join(', ')}
+          </Text>
+        )}
         <View className="flex-row items-center gap-2 mt-0.5">
           <View
             className={cn(

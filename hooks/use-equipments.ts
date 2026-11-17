@@ -6,6 +6,7 @@ import {
   type UseMutationOptions,
 } from '@tanstack/react-query'
 import { equipmentAdapter } from '@/services/equipment'
+import { versionKeys } from '@/hooks/use-versions'
 import type {
   Equipment,
   EquipmentFilters,
@@ -82,6 +83,7 @@ export function useUpdateEquipment(
       const [, { id }] = args
       await queryClient.invalidateQueries({ queryKey: equipmentKeys.detail(id) })
       await queryClient.invalidateQueries({ queryKey: equipmentKeys.lists() })
+      await queryClient.invalidateQueries({ queryKey: versionKeys.entity('Equipment', id) })
       options?.onSuccess?.(...args)
     },
   })
@@ -98,6 +100,7 @@ export function useToggleEquipment(
       const [, id] = args
       await queryClient.invalidateQueries({ queryKey: equipmentKeys.detail(id) })
       await queryClient.invalidateQueries({ queryKey: equipmentKeys.lists() })
+      await queryClient.invalidateQueries({ queryKey: versionKeys.entity('Equipment', id) })
       options?.onSuccess?.(...args)
     },
   })
