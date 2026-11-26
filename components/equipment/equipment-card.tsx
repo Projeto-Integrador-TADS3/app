@@ -1,5 +1,5 @@
 import { cn } from 'heroui-native'
-import { Pressable, Text, View } from 'react-native'
+import { Image, Pressable, Text, View } from 'react-native'
 import { withUniwind } from 'uniwind'
 import { Ionicons } from '@expo/vector-icons'
 
@@ -10,10 +10,12 @@ const StyledIonicons = withUniwind(Ionicons)
 type Props = {
   equipment: Equipment
   onPress: () => void
+  manufacturerName?: string
 }
 
-export function EquipmentCard({ equipment, onPress }: Props) {
-  const hasPhoto = equipment.photos.length > 0 && equipment.photos[0]
+export function EquipmentCard({ equipment, onPress, manufacturerName }: Props) {
+  const photos = equipment.photos ?? []
+  const coverPhoto = photos.find((p) => p.isPrimary) ?? photos[0]
 
   return (
     <Pressable
@@ -25,14 +27,12 @@ export function EquipmentCard({ equipment, onPress }: Props) {
     >
       {/* Photo or placeholder */}
       <View className="w-[70px] h-[70px] rounded-lg bg-muted items-center justify-center overflow-hidden">
-        {hasPhoto ? (
-          <View className="w-full h-full items-center justify-center bg-primary/10">
-            <StyledIonicons
-              name="camera"
-              size={24}
-              className="text-primary"
-            />
-          </View>
+        {coverPhoto ? (
+          <Image
+            source={{ uri: coverPhoto.uri }}
+            className="w-full h-full"
+            resizeMode="cover"
+          />
         ) : (
           <StyledIonicons
             name="image-outline"
@@ -51,7 +51,7 @@ export function EquipmentCard({ equipment, onPress }: Props) {
           {equipment.name}
         </Text>
         <Text className="text-sm text-muted-foreground" numberOfLines={1}>
-          {equipment.manufacturer?.name ?? 'Sem fabricante'}
+          {equipment.manufacturer?.name ?? manufacturerName ?? 'Sem fabricante'}
         </Text>
         <Text className="text-xs text-muted-foreground" numberOfLines={1}>
           Modelo: {equipment.model}
