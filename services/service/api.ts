@@ -9,21 +9,31 @@ type ServiceResponse = {
   id: string
   equipmentId: string
   description: string
-  price: number
   deadlineDays: number
-  type: number
+  type: number | string
+  version?: number
+  createdAt?: string
+  updatedAt?: string | null
+  // Campos de valor (price, basePrice, ...) são omitidos para Engenheiro e
+  // ignorados pelo app de propósito.
+}
+
+function mapType(type: number | string): 'Interno' | 'Externo' {
+  if (type === 'Interno' || type === 'Externo') return type
+  return SERVICE_TYPE_REVERSE[Number(type) as keyof typeof SERVICE_TYPE_REVERSE] ?? 'Externo'
 }
 
 function mapService(svc: ServiceResponse): Service {
+  const now = new Date().toISOString()
   return {
     id: svc.id,
     equipmentId: svc.equipmentId,
     description: svc.description,
-    price: svc.price,
     deadlineDays: svc.deadlineDays,
-    type: SERVICE_TYPE_REVERSE[svc.type as keyof typeof SERVICE_TYPE_REVERSE] as 'Interno' | 'Externo',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    type: mapType(svc.type),
+    version: svc.version,
+    createdAt: svc.createdAt ?? now,
+    updatedAt: svc.updatedAt ?? svc.createdAt ?? now,
   }
 }
 
@@ -42,7 +52,6 @@ export const apiServiceAdapter: ServiceAdapter = {
     const response = await post<ServiceResponse>('/services', {
       equipmentId,
       description: data.description,
-      price: data.price,
       deadlineDays: data.deadlineDays,
       type: SERVICE_TYPE_MAP[data.type],
     })
@@ -50,7 +59,10 @@ export const apiServiceAdapter: ServiceAdapter = {
   },
 
   async update(id: string, data: UpdateServiceDTO): Promise<Service> {
-    const body: Record<string, unknown> = { ...data }
+    // Sem campos de valor: o app nunca envia preço.
+    const body: Record<string, unknown> = {}
+    if (data.description !== undefined) body.description = data.description
+    if (data.deadlineDays !== undefined) body.deadlineDays = data.deadlineDays
     if (data.type) body.type = SERVICE_TYPE_MAP[data.type]
     const response = await put<ServiceResponse>(`/services/${id}`, body)
     return mapService(response)

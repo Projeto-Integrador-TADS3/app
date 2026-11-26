@@ -6,19 +6,32 @@ import type {
   EquipmentFilters,
   PaginatedResponse,
   EquipmentPhoto,
+  EquipmentTechnology,
 } from './types'
 import type { EquipmentAdapter } from './adapter'
+
+type RawEquipmentTechnology = {
+  id: string
+  name: string
+  description: string | null
+}
 
 type RawEquipment = {
   id: string
   name: string
   manufacturerId: string
+  manufacturerName?: string
   model: string
-  technology: string
+  technologies?: RawEquipmentTechnology[]
+  /** Campo legado (texto rico), substituído por `technologies`. */
+  technology?: string
   requirement: string
   scope: string
-  criticalAnalysis: string
+  criticalAnalysisId: string
   isActive: boolean
+  version?: number
+  createdAt?: string
+  updatedAt?: string | null
 }
 
 type RawEquipmentPhoto = {
@@ -37,21 +50,46 @@ function adaptPhoto(raw: RawEquipmentPhoto): EquipmentPhoto {
   }
 }
 
+function adaptTechnologies(raw: RawEquipment): EquipmentTechnology[] {
+  if (raw.technologies) {
+    return raw.technologies.map((t) => ({
+      id: t.id,
+      name: t.name,
+      description: t.description ?? '',
+    }))
+  }
+  // Compatibilidade com respostas antigas que ainda trazem `technology`.
+  return raw.technology ? [{ name: 'Principal', description: raw.technology }] : []
+}
+
 function adaptEquipment(raw: RawEquipment & { photos?: RawEquipmentPhoto[] }): Equipment {
+  const now = new Date().toISOString()
   return {
     id: raw.id,
     name: raw.name,
     manufacturerId: raw.manufacturerId,
+    manufacturer: raw.manufacturerName
+      ? { id: raw.manufacturerId, name: raw.manufacturerName }
+      : undefined,
     model: raw.model,
-    technology: raw.technology,
+    technologies: adaptTechnologies(raw),
     requirement: raw.requirement,
     scope: raw.scope,
-    criticalAnalysis: raw.criticalAnalysis,
+    criticalAnalysisId: raw.criticalAnalysisId,
     isActive: raw.isActive,
+    version: raw.version,
     photos: (raw.photos ?? []).map(adaptPhoto),
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: raw.createdAt ?? now,
+    updatedAt: raw.updatedAt ?? raw.createdAt ?? now,
   }
+}
+
+function toTechnologiesPayload(technologies: EquipmentTechnology[] = []) {
+  return technologies.map((t) => ({
+    ...(t.id ? { id: t.id } : {}),
+    name: t.name.trim(),
+    description: t.description,
+  }))
 }
 
 async function uploadPhotoRaw(
@@ -110,10 +148,10 @@ export const apiEquipmentAdapter: EquipmentAdapter = {
       name: data.name,
       manufacturerId: data.manufacturerId,
       model: data.model,
-      technology: data.technology,
+      technologies: toTechnologiesPayload(data.technologies),
       requirement: data.requirement,
       scope: data.scope,
-      criticalAnalysis: data.criticalAnalysis,
+      criticalAnalysisId: data.criticalAnalysisId,
       isActive: true,
     })
 
@@ -137,15 +175,18 @@ export const apiEquipmentAdapter: EquipmentAdapter = {
       }
     }
 
-    // 2. PUT/JSON fields update.
+    // 2. PUT/JSON fields update. Tecnologias com `id` são atualizadas, sem `id`
+    // são criadas e as que não forem enviadas são removidas pelo backend.
+    // `isActive` é enviado explicitamente para não reativar um equipamento inativo.
     await put<RawEquipment>(`/equipment/${id}`, {
-      name: data.name,
-      manufacturerId: data.manufacturerId,
-      model: data.model,
-      technology: data.technology,
-      requirement: data.requirement,
-      scope: data.scope,
-      criticalAnalysis: data.criticalAnalysis,
+      name: data.name ?? current.name,
+      manufacturerId: data.manufacturerId ?? current.manufacturerId,
+      model: data.model ?? current.model,
+      technologies: toTechnologiesPayload(data.technologies ?? current.technologies),
+      requirement: data.requirement ?? current.requirement,
+      scope: data.scope ?? current.scope,
+      criticalAnalysisId: data.criticalAnalysisId ?? current.criticalAnalysisId,
+      isActive: current.isActive,
     })
 
     // 3. POST local-URI photos (file:// or content://) that aren't yet uploaded.

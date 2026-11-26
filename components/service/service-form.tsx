@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react'
 import { View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform, ScrollView } from 'react-native'
 import { cn } from 'heroui-native'
 import type { Service } from '@/services/equipment'
-import { applyCurrencyMask, formatCurrencyInput, parseCurrencyValue } from '@/lib/format-currency'
+import { useSession } from '@/contexts/auth-context'
+
+const isEngenheiro = (role?: string) => role === 'Engenheiro'
 
 type ServiceFormData = {
   description: string
   type: 'Interno' | 'Externo'
-  price: string
   deadlineDays: string
 }
 
@@ -16,17 +17,19 @@ type Props = {
   onSubmit: (data: {
     description: string
     type: 'Interno' | 'Externo'
-    price: number
     deadlineDays: number
   }) => void
   isSubmitting?: boolean
 }
 
 export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
+  const { session } = useSession()
+  const isEngineerOnly = isEngenheiro(session?.user.role)
+  const isBlockedInternoEdit = isEngineerOnly && !!initialData && initialData.type !== 'Externo'
+
   const [form, setForm] = useState<ServiceFormData>({
     description: initialData?.description ?? '',
-    type: initialData?.type ?? 'Interno',
-    price: initialData ? formatCurrencyInput(initialData.price) : '',
+    type: initialData?.type ?? (isEngineerOnly ? 'Externo' : 'Interno'),
     deadlineDays: initialData?.deadlineDays?.toString() ?? '',
   })
   const [errors, setErrors] = useState<Partial<Record<keyof ServiceFormData, string>>>({})
@@ -36,7 +39,6 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
       setForm({
         description: initialData.description,
         type: initialData.type,
-        price: formatCurrencyInput(initialData.price),
         deadlineDays: initialData.deadlineDays.toString(),
       })
     }
@@ -45,7 +47,6 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
   const validate = (): boolean => {
     const newErrors: Partial<Record<keyof ServiceFormData, string>> = {}
     if (!form.description.trim()) newErrors.description = 'Descrição é obrigatória'
-    if (!form.price) newErrors.price = 'Preço é obrigatório'
     if (!form.deadlineDays) newErrors.deadlineDays = 'Prazo é obrigatório'
     if (form.deadlineDays && (parseInt(form.deadlineDays, 10) <= 0 || isNaN(parseInt(form.deadlineDays, 10)))) {
       newErrors.deadlineDays = 'Prazo deve ser maior que 0'
@@ -58,8 +59,7 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
     if (!validate()) return
     onSubmit({
       description: form.description.trim(),
-      type: form.type,
-      price: parseCurrencyValue(form.price),
+      type: isEngineerOnly ? 'Externo' : form.type,
       deadlineDays: parseInt(form.deadlineDays, 10),
     })
   }
@@ -73,6 +73,16 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
         return next
       })
     }
+  }
+
+  if (isBlockedInternoEdit) {
+    return (
+      <View className="flex-1 px-4 pt-8 items-center">
+        <Text className="text-sm text-center text-muted-foreground">
+          Este é um serviço Interno, gerenciado pelo Comercial. Engenheiros não podem editá-lo.
+        </Text>
+      </View>
+    )
   }
 
   return (
@@ -107,61 +117,49 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting }: Props) {
           </View>
 
           {/* Type */}
-          <View className="gap-1.5">
-            <Text className="text-sm font-medium text-foreground">Tipo *</Text>
-            <View className="flex-row gap-2">
-              {(['Interno', 'Externo'] as const).map((t) => {
-                const isSelected = form.type === t
-                const isInterno = t === 'Interno'
-                return (
-                  <Pressable
-                    key={t}
-                    onPress={() => updateField('type', t)}
-                    className={cn(
-                      'flex-1 py-3 rounded-lg border items-center',
-                      isSelected
-                        ? isInterno
-                          ? 'bg-primary/10 border-primary'
-                          : 'bg-warning/10 border-warning'
-                        : 'bg-card border-border',
-                    )}
-                  >
-                    <Text
+          {isEngineerOnly ? (
+            <View className="gap-1.5">
+              <Text className="text-sm font-medium text-foreground">Tipo</Text>
+              <View className="flex-1 py-3 rounded-lg border items-center bg-warning/10 border-warning">
+                <Text className="text-sm font-medium text-warning">Externo</Text>
+              </View>
+            </View>
+          ) : (
+            <View className="gap-1.5">
+              <Text className="text-sm font-medium text-foreground">Tipo *</Text>
+              <View className="flex-row gap-2">
+                {(['Interno', 'Externo'] as const).map((t) => {
+                  const isSelected = form.type === t
+                  const isInterno = t === 'Interno'
+                  return (
+                    <Pressable
+                      key={t}
+                      onPress={() => updateField('type', t)}
                       className={cn(
-                        'text-sm font-medium',
+                        'flex-1 py-3 rounded-lg border items-center',
                         isSelected
-                          ? isInterno ? 'text-primary' : 'text-warning'
-                          : 'text-muted-foreground',
+                          ? isInterno
+                            ? 'bg-primary/10 border-primary'
+                            : 'bg-warning/10 border-warning'
+                          : 'bg-card border-border',
                       )}
                     >
-                      {t}
-                    </Text>
-                  </Pressable>
-                )
-              })}
+                      <Text
+                        className={cn(
+                          'text-sm font-medium',
+                          isSelected
+                            ? isInterno ? 'text-primary' : 'text-warning'
+                            : 'text-muted-foreground',
+                        )}
+                      >
+                        {t}
+                      </Text>
+                    </Pressable>
+                  )
+                })}
+              </View>
             </View>
-          </View>
-
-          {/* Price */}
-          <View className="gap-1.5">
-            <Text className="text-sm font-medium text-foreground">
-              Preço (R$) *
-            </Text>
-            <TextInput
-              placeholder="0,00"
-              placeholderTextColor="#999"
-              value={form.price}
-              onChangeText={(v) => updateField('price', applyCurrencyMask(v.replace(/[^\d]/g, '')))}
-              keyboardType="number-pad"
-              className={cn(
-                'bg-card border rounded-lg px-4 py-3 text-foreground',
-                errors.price ? 'border-destructive' : 'border-border',
-              )}
-            />
-            {errors.price && (
-              <Text className="text-xs text-destructive">{errors.price}</Text>
-            )}
-          </View>
+          )}
 
           {/* Deadline */}
           <View className="gap-1.5">

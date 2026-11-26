@@ -3,11 +3,7 @@ import { Card, useThemeColor } from "heroui-native";
 import { ActivityIndicator, RefreshControl, Text, View } from "react-native";
 
 import { Container } from "@/components/container";
-import { useSession } from "@/contexts/auth-context";
 import { useDashboardSummary } from "@/hooks/use-dashboard";
-import { formatCurrency } from "@/lib/format-currency";
-
-const isEngenheiro = (role?: string) => role === "Engenheiro";
 
 function MetricTile({
   icon,
@@ -35,11 +31,7 @@ function MetricTile({
 export default function Home() {
   const background = useThemeColor("background");
   const foreground = useThemeColor("foreground");
-  const { session } = useSession();
-  const role = session?.user.role;
   const { data: summary, isLoading, isRefetching, refetch, isError } = useDashboardSummary();
-
-  const displayPrice = (value: number) => (isEngenheiro(role) ? "—" : formatCurrency(value));
 
   return (
     <Container
@@ -50,11 +42,7 @@ export default function Home() {
       }}
     >
       <View className="mb-4 flex-row items-center gap-3">
-        <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary">
-          <Ionicons name="stats-chart" size={22} color="#ffffff" />
-        </View>
         <View>
-          <Text className="text-sm font-medium text-muted-foreground">PI App</Text>
           <Text className="text-2xl font-bold text-foreground">Painel</Text>
         </View>
       </View>
@@ -100,16 +88,6 @@ export default function Home() {
               value={String(summary.externalServices)}
               hint={`${summary.internalServices} internos`}
             />
-            <MetricTile
-              icon="cash"
-              label="Valor em propostas"
-              value={displayPrice(summary.totalRevenue)}
-            />
-            <MetricTile
-              icon="trending-up"
-              label="Receita aprovada"
-              value={displayPrice(summary.approvedRevenue)}
-            />
           </View>
 
           <Text className="mb-2 mt-4 text-sm font-semibold text-foreground">
@@ -134,9 +112,6 @@ export default function Home() {
                       {proposal.itemsCount} itens
                     </Text>
                   </View>
-                  <Text className="text-sm font-semibold text-foreground">
-                    {displayPrice(proposal.totalPrice)}
-                  </Text>
                 </View>
               ))}
             </View>

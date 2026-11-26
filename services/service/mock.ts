@@ -10,7 +10,7 @@ let services: Service[] = [
     id: 's1',
     equipmentId: '1',
     description: 'Calibração completa do torqueímetro',
-    price: 450,
+    version: 1,
     deadlineDays: 5,
     type: 'Interno',
     createdAt: '2026-01-20T10:00:00Z',
@@ -20,7 +20,7 @@ let services: Service[] = [
     id: 's2',
     equipmentId: '1',
     description: 'Ensaio de repetitividade',
-    price: 280,
+    version: 1,
     deadlineDays: 3,
     type: 'Interno',
     createdAt: '2026-01-20T10:00:00Z',
@@ -30,7 +30,7 @@ let services: Service[] = [
     id: 's3',
     equipmentId: '1',
     description: 'Certificação INMETRO',
-    price: 1200,
+    version: 1,
     deadlineDays: 15,
     type: 'Externo',
     createdAt: '2026-02-01T10:00:00Z',
@@ -57,7 +57,6 @@ export const mockServiceAdapter: ServiceAdapter = {
       id: `s${nextId++}`,
       equipmentId,
       description: data.description,
-      price: data.price,
       deadlineDays: data.deadlineDays,
       type: data.type,
       createdAt: now,
@@ -74,6 +73,7 @@ export const mockServiceAdapter: ServiceAdapter = {
     services[index] = {
       ...services[index],
       ...data,
+      version: (services[index].version ?? 1) + 1,
       updatedAt: new Date().toISOString(),
     }
     return { ...services[index] }

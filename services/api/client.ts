@@ -1,10 +1,11 @@
 import axios, {
+  type AxiosError,
   type AxiosInstance,
   type AxiosRequestConfig,
   type InternalAxiosRequestConfig,
 } from "axios";
 import { ApiError } from "./types";
-import type { ApiRequestConfig, RequestOptions } from "./types";
+import type { ApiErrorData, ApiRequestConfig, RequestOptions } from "./types";
 import { tokenStorage } from "./storage";
 import { handleApiError } from "./error-handler";
 
@@ -246,8 +247,18 @@ export async function request<T = unknown, TData = unknown, TParams = unknown>(
   } catch (error) {
     // Handle errors unless skipErrorHandler is set
     if (!options.skipErrorHandler) {
+      // Only normalize when a response actually came back — network/timeout
+      // failures (no response) must stay raw AxiosErrors so getErrorMessage's
+      // isNetworkError/isTimeoutError checks (which key off AxiosError.code)
+      // still recognize them.
+      const normalized =
+        axios.isAxiosError<ApiErrorData>(error) && error.response
+          ? ApiError.fromAxiosError(error as AxiosError<ApiErrorData>)
+          : error;
+      // Throw an ApiError (not a plain Error) so statusCode survives for
+      // callers such as the TanStack Query retry policy.
       throw new ApiError(
-        handleApiError(error),
+        handleApiError(normalized),
         axios.isAxiosError(error) ? (error.response?.status ?? 0) : 0,
       );
     }

@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
-import { Alert } from 'react-native'
 import { useRouter, Stack } from 'expo-router'
 import { useThemeColor } from 'heroui-native'
 
 import { Container } from '@/components/container'
 import { EquipmentForm } from '@/components/equipment/equipment-form'
+import { CreateCriticalAnalysisModal } from '@/components/critical-analysis/create-critical-analysis-modal'
 import { useCreateEquipment } from '@/hooks/use-equipments'
+import { useErrorToast } from '@/hooks/use-error-toast'
 import { useUIStore } from '@/stores/ui-store'
 
 export default function NewEquipmentScreen() {
@@ -13,6 +14,7 @@ export default function NewEquipmentScreen() {
   const themeColorForeground = useThemeColor('foreground')
   const themeColorBackground = useThemeColor('background')
   const clearPhotos = useUIStore((s) => s.clearPhotos)
+  const showError = useErrorToast()
 
   useEffect(() => {
     clearPhotos()
@@ -24,9 +26,7 @@ export default function NewEquipmentScreen() {
       clearPhotos()
       router.replace(`/(drawer)/(tabs)/equipments/${equipment.id}` as any)
     },
-    onError: (error) => {
-      Alert.alert('Erro', error.message)
-    },
+    onError: showError,
   })
 
   return (
@@ -43,6 +43,7 @@ export default function NewEquipmentScreen() {
         onSubmit={(data) => createMutation.mutate(data)}
         isSubmitting={createMutation.isPending}
       />
+      <CreateCriticalAnalysisModal />
     </Container>
   )
 }

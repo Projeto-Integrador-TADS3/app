@@ -4,7 +4,6 @@ import { withUniwind } from 'uniwind'
 import { Ionicons } from '@expo/vector-icons'
 
 import type { Service } from '@/services/equipment'
-import { formatCurrency } from '@/lib/format-currency'
 
 const StyledIonicons = withUniwind(Ionicons)
 
@@ -41,11 +40,6 @@ export function ServiceCard({ service, onPress }: Props) {
             {service.type}
           </Text>
         </View>
-
-        {/* Price */}
-        <Text className="text-sm font-bold text-foreground">
-          {formatCurrency(service.price)}
-        </Text>
 
         {/* Deadline */}
         <View className="flex-row items-center gap-1">

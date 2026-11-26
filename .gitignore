@@ -32,3 +32,6 @@ android/
 
 .env
 .omc/
+# Builds nativos e pacotes gerados localmente
+android/
+*.apk

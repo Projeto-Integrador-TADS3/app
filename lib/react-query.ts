@@ -1,4 +1,19 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, focusManager } from '@tanstack/react-query';
+import { AppState, Platform, type AppStateStatus } from 'react-native';
+
+/**
+ * No React Native não existe evento de foco da janela: liga o focusManager ao
+ * AppState para que `refetchOnWindowFocus` dispare quando o app volta ao
+ * primeiro plano.
+ */
+if (Platform.OS !== 'web') {
+  focusManager.setEventListener((handleFocus) => {
+    const subscription = AppState.addEventListener('change', (status: AppStateStatus) => {
+      handleFocus(status === 'active');
+    });
+    return () => subscription.remove();
+  });
+}
 
 function shouldRetry(failureCount: number, error: unknown): boolean {
   const status = (error as { statusCode?: number } | null)?.statusCode;

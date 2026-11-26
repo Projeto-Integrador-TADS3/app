@@ -8,9 +8,13 @@ import { Container } from '@/components/container'
 import { EquipmentPhotos } from '@/components/equipment/equipment-photos'
 import { HtmlViewer } from '@/components/equipment/html-viewer'
 import { ServiceCard } from '@/components/service/service-card'
+import { VersionHistory } from '@/components/equipment/version-history'
 import { useEquipment, useToggleEquipment } from '@/hooks/use-equipments'
 import { useManufacturers } from '@/hooks/use-manufacturers'
+import { useCriticalAnalyses } from '@/hooks/use-critical-analyses'
 import { useServices } from '@/hooks/use-services'
+import { useErrorToast } from '@/hooks/use-error-toast'
+import { formatHours } from '@/lib/format-hours'
 
 const StyledIonicons = withUniwind(Ionicons)
 
@@ -23,11 +27,17 @@ export default function EquipmentDetailScreen() {
   const { data: equipment, isLoading } = useEquipment(id)
   const { data: services } = useServices(id)
   const { data: manufacturers } = useManufacturers()
-  const toggleMutation = useToggleEquipment()
+  const { data: criticalAnalyses } = useCriticalAnalyses()
+  const showError = useErrorToast()
+  const toggleMutation = useToggleEquipment({ onError: showError })
 
   const manufacturerName =
     equipment?.manufacturer?.name ??
     manufacturers?.find((m) => m.id === equipment?.manufacturerId)?.name
+
+  const criticalAnalysis =
+    equipment?.criticalAnalysis ??
+    criticalAnalyses?.find((a) => a.id === equipment?.criticalAnalysisId)
 
   const handleToggle = () => {
     if (!equipment) return
@@ -106,6 +116,13 @@ export default function EquipmentDetailScreen() {
               {[manufacturerName, equipment.model].filter(Boolean).join(' - ')}
             </Text>
           </View>
+          {equipment.version ? (
+            <View className="px-2.5 py-1.5 rounded-full bg-primary/10 mr-2">
+              <Text className="text-xs font-semibold text-primary">
+                v{equipment.version}
+              </Text>
+            </View>
+          ) : null}
           <Pressable
             onPress={handleToggle}
             className={`px-3 py-1.5 rounded-full ${
@@ -134,13 +151,45 @@ export default function EquipmentDetailScreen() {
           </View>
         ) : null}
 
-        {/* Critical analysis */}
-        {equipment.criticalAnalysis ? (
-          <View className="bg-card border border-border rounded-lg p-3">
-            <Text className="text-xs text-muted-foreground mb-1">
-              Análise crítica
+        {/* Technologies */}
+        <View className="gap-2">
+          <Text className="text-lg font-semibold text-foreground">
+            Tecnologias ({equipment.technologies.length})
+          </Text>
+          {equipment.technologies.length > 0 ? (
+            equipment.technologies.map((tech, index) => (
+              <View
+                key={tech.id ?? `${tech.name}-${index}`}
+                className="bg-card border border-border rounded-lg p-3 gap-1"
+              >
+                <Text className="text-sm font-semibold text-foreground">
+                  {tech.name}
+                </Text>
+                {tech.description && tech.description.replace(/<[^>]*>/g, '').trim() ? (
+                  <HtmlViewer html={tech.description} />
+                ) : (
+                  <Text className="text-xs text-muted-foreground">Sem descrição</Text>
+                )}
+              </View>
+            ))
+          ) : (
+            <Text className="text-sm text-muted-foreground">
+              Nenhuma tecnologia cadastrada
             </Text>
-            <HtmlViewer html={equipment.criticalAnalysis} />
+          )}
+        </View>
+
+        {/* Critical analysis */}
+        {criticalAnalysis ? (
+          <View className="bg-card border border-border rounded-lg p-3 gap-1">
+            <Text className="text-xs text-muted-foreground">
+              Análise crítica — {criticalAnalysis.title}
+            </Text>
+            <Text className="text-xs text-muted-foreground">
+              Engenheiro: {formatHours(criticalAnalysis.engineerHours)} · Técnico:{' '}
+              {formatHours(criticalAnalysis.technicianHours)}
+            </Text>
+            <HtmlViewer html={criticalAnalysis.content} />
           </View>
         ) : null}
 
@@ -207,6 +256,13 @@ export default function EquipmentDetailScreen() {
             </View>
           )}
         </View>
+
+        {/* Version history */}
+        <VersionHistory
+          entityName="Equipment"
+          entityId={id}
+          currentVersion={equipment.version}
+        />
 
         {/* Edit button */}
         <Pressable

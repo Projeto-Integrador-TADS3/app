@@ -9,6 +9,7 @@ import * as Haptics from "expo-haptics";
 
 import { UserAvatar } from "@/components/user-avatar";
 import { useSession } from "@/contexts/auth-context";
+import { useUIStore } from "@/stores/ui-store";
 
 function useSignOutHandler() {
   const { signOut } = useSession();
@@ -55,7 +56,14 @@ function DrawerLayout() {
   ), [handleSignOut, themeColorForeground]);
 
   const renderBackButton = useCallback(() => (
-    <Pressable onPress={() => router.back()} className="ml-3">
+    <Pressable
+      onPress={() => {
+        const exitGuard = useUIStore.getState().exitGuard;
+        if (exitGuard) exitGuard(() => router.back());
+        else router.back();
+      }}
+      className="ml-3"
+    >
       <Ionicons name="arrow-back" size={24} color={themeColorForeground} />
     </Pressable>
   ), [router, themeColorForeground]);
@@ -94,6 +102,22 @@ function DrawerLayout() {
           drawerIcon: ({ size, color, focused }) => (
             <Ionicons
               name="construct-outline"
+              size={size}
+              color={focused ? color : themeColorForeground}
+            />
+          ),
+        }}
+      />
+      <Drawer.Screen
+        name="critical-analyses/index"
+        options={{
+          headerTitle: "Análises Críticas",
+          drawerLabel: ({ color, focused }) => (
+            <Text style={{ color: focused ? color : themeColorForeground }}>Análises Críticas</Text>
+          ),
+          drawerIcon: ({ size, color, focused }) => (
+            <Ionicons
+              name="shield-checkmark-outline"
               size={size}
               color={focused ? color : themeColorForeground}
             />

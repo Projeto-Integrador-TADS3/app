@@ -32,12 +32,11 @@ export class ApiError extends Error {
     const statusCode = error.response?.status || 0;
     const data = error.response?.data;
 
-    return new ApiError(
-      data?.message || error.message || 'An unexpected error occurred',
-      statusCode,
-      data?.code,
-      data?.details
-    );
+    // Only trust a message the backend actually sent — the raw axios
+    // message (e.g. "Request failed with status code 500") is English
+    // and not something we want shown to the user. Leaving this empty
+    // lets getErrorMessage() fall back to its translated status map.
+    return new ApiError(data?.message ?? '', statusCode, data?.code, data?.details);
   }
 
   static isNetworkError(error: unknown): error is AxiosError {
