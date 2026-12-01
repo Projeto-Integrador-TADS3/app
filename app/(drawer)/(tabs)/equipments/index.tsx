@@ -42,19 +42,10 @@ export default function EquipmentsScreen() {
 
   return (
     <Container className="px-4 pt-4" isScrollable={false}>
-      <View className="flex-row items-center justify-between mb-4">
+      <View className="mb-4">
         <Text className="text-2xl font-bold text-foreground">
           Equipamentos
         </Text>
-        <Pressable
-          onPress={() => router.push('/equipments/new' as any)}
-          className="bg-primary px-4 py-2 rounded-lg flex-row items-center gap-1.5"
-        >
-          <StyledIonicons name="add" size={18} className="text-primary-foreground" />
-          <Text className="text-primary-foreground font-semibold text-sm">
-            Novo
-          </Text>
-        </Pressable>
       </View>
 
       <EquipmentFilters />

@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { Drawer } from "expo-router/drawer";
 import { DrawerContentComponentProps, DrawerContentScrollView, DrawerItemList } from "@react-navigation/drawer";
 import { useThemeColor } from "heroui-native";
@@ -9,7 +8,6 @@ import * as Haptics from "expo-haptics";
 
 import { UserAvatar } from "@/components/user-avatar";
 import { useSession } from "@/contexts/auth-context";
-import { useUIStore } from "@/stores/ui-store";
 
 function useSignOutHandler() {
   const { signOut } = useSession();
@@ -44,7 +42,6 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
 }
 
 function DrawerLayout() {
-  const router = useRouter();
   const handleSignOut = useSignOutHandler();
   const themeColorForeground = useThemeColor("foreground");
   const themeColorBackground = useThemeColor("background");
@@ -54,19 +51,6 @@ function DrawerLayout() {
       <Ionicons name="log-out-outline" size={24} color={themeColorForeground} />
     </Pressable>
   ), [handleSignOut, themeColorForeground]);
-
-  const renderBackButton = useCallback(() => (
-    <Pressable
-      onPress={() => {
-        const exitGuard = useUIStore.getState().exitGuard;
-        if (exitGuard) exitGuard(() => router.back());
-        else router.back();
-      }}
-      className="ml-3"
-    >
-      <Ionicons name="arrow-back" size={24} color={themeColorForeground} />
-    </Pressable>
-  ), [router, themeColorForeground]);
 
   return (
     <Drawer
@@ -95,13 +79,13 @@ function DrawerLayout() {
       <Drawer.Screen
         name="(tabs)"
         options={{
-          headerTitle: "Equipamentos",
+          headerTitle: "Painel",
           drawerLabel: ({ color, focused }) => (
-            <Text style={{ color: focused ? color : themeColorForeground }}>Equipamentos</Text>
+            <Text style={{ color: focused ? color : themeColorForeground }}>Painel</Text>
           ),
           drawerIcon: ({ size, color, focused }) => (
             <Ionicons
-              name="construct-outline"
+              name="grid-outline"
               size={size}
               color={focused ? color : themeColorForeground}
             />
@@ -122,40 +106,6 @@ function DrawerLayout() {
               color={focused ? color : themeColorForeground}
             />
           ),
-        }}
-      />
-      <Drawer.Screen
-        name="equipments/new"
-        options={{
-          headerShown: true,
-          headerTitle: "Novo Equipamento",
-          headerLeft: renderBackButton,
-          drawerItemStyle: { display: "none" },
-        }}
-      />
-      <Drawer.Screen
-        name="equipments/[id]/edit"
-        options={{
-          headerShown: true,
-          headerTitle: "Editar Equipamento",
-          headerLeft: renderBackButton,
-          drawerItemStyle: { display: "none" },
-        }}
-      />
-      <Drawer.Screen
-        name="equipments/[id]/services/new"
-        options={{
-          headerShown: true,
-          headerTitle: "Novo Serviço",
-          drawerItemStyle: { display: "none" },
-        }}
-      />
-      <Drawer.Screen
-        name="equipments/[id]/services/[serviceId]/edit"
-        options={{
-          headerShown: true,
-          headerTitle: "Editar Serviço",
-          drawerItemStyle: { display: "none" },
         }}
       />
     </Drawer>

@@ -30,6 +30,15 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="proposals"
+        options={{
+          title: "Propostas",
+          tabBarIcon: ({ color, size }: { color: string; size: number }) => (
+            <Ionicons name="document-text" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="equipments"
         options={{
           title: "Equipamentos",
