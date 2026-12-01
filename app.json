@@ -6,7 +6,7 @@
     "web": {
       "bundler": "metro"
     },
-    "name": "pi-app",
+    "name": "Easy",
     "slug": "pi-app",
     "plugins": [
       "expo-font"

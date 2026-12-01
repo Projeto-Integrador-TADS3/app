@@ -5,7 +5,7 @@ import { post } from './client';
 // ============================================================================
 
 export interface SignInRequest {
-  cpf: string;
+  email: string;
   password: string;
 }
 
@@ -40,13 +40,13 @@ export interface RefreshTokenRequest {
 // ============================================================================
 
 /**
- * Sign in with CPF and password (engineer login)
+ * Sign in with e-mail and password (engineer login)
  */
 export async function signIn(
   credentials: SignInRequest
 ): Promise<LoginResponse> {
   const response = await post<LoginResponse, SignInRequest>(
-    '/auth/login/cpf',
+    '/auth/login',
     credentials,
     { skipAuth: true }
   );

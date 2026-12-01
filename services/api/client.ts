@@ -14,7 +14,7 @@ const getBaseURL = (): string => {
     return process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:3000/api';
   }
   // Use production API URL
-  return process.env.EXPO_PUBLIC_API_BASE_URL || 'http://54.85.67.196/api';
+  return process.env.EXPO_PUBLIC_API_BASE_URL || 'http://54.83.131.77/api';
 };
 
 const API_BASE_URL = getBaseURL();

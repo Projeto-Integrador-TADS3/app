@@ -12,7 +12,6 @@ import { withUniwind } from 'uniwind';
 
 import { useSession } from '@/contexts/auth-context';
 import { signInSchema, type SignInValues } from '@/lib/auth/schema';
-import { formatCPF } from '@/lib/utils/format-cpf';
 
 const StyledIonicons = withUniwind(Ionicons);
 const AnimatedView = Animated.createAnimatedComponent(View);
@@ -33,7 +32,7 @@ export default function SignInScreen() {
   } = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
     defaultValues: {
-      cpf: '',
+      email: '',
       password: '',
     },
   });
@@ -106,36 +105,38 @@ export default function SignInScreen() {
 
           {/* Form */}
           <View className="gap-6 mb-8">
-            {/* CPF Input */}
+            {/* E-mail Input */}
             <Controller
               control={control}
-              name="cpf"
+              name="email"
               render={({ field: { onChange, value }, fieldState: { error } }) => (
                 <TextField isRequired isInvalid={!!error}>
-                  <Label>CPF</Label>
+                  <Label>E-mail</Label>
                   <View className="relative">
                     <Input
-                      placeholder="000.000.000-00"
-                      keyboardType="number-pad"
+                      placeholder="voce@empresa.com.br"
+                      keyboardType="email-address"
                       autoCapitalize="none"
-                      maxLength={14}
+                      autoCorrect={false}
+                      autoComplete="email"
+                      textContentType="emailAddress"
+                      maxLength={180}
                       value={value}
                       onChangeText={(text) => {
-                        const formatted = formatCPF(text);
-                        onChange(formatted);
+                        onChange(text);
                         clearErrors();
                       }}
                       className="pl-10"
                       editable={!isSubmitting}
                     />
                     <StyledIonicons
-                      name="person-outline"
+                      name="mail-outline"
                       size={20}
                       className="absolute left-3 top-1/2 -mt-2.5 text-muted-foreground"
                       pointerEvents="none"
                     />
                   </View>
-                  {!error && <Description>Digite seu CPF para acessar a conta</Description>}
+                  {!error && <Description>Digite seu e-mail para acessar a conta</Description>}
                   {error && <FieldError>{error.message}</FieldError>}
                 </TextField>
               )}
