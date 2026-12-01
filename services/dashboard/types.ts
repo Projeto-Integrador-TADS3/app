@@ -43,10 +43,12 @@ export interface DashboardSummary {
   approvedRevenue?: number
   averageTicket?: number
   totalClients: number
+  /** Removidos do backend (#35); derivados de equipmentsByManufacturer em api.ts. */
   totalEquipments: number
   activeEquipments: number
   totalServices: number
   internalServices: number
+  /** Removido do backend (#35); derivado de totalServices - internalServices. */
   externalServices: number
   statusBreakdown: DashboardStatusItem[]
   monthlyRevenue: DashboardMonthItem[]
