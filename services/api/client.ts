@@ -1,4 +1,9 @@
-import axios, { type AxiosInstance, type AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import axios, {
+  type AxiosInstance,
+  type AxiosError,
+  type AxiosRequestConfig,
+  type InternalAxiosRequestConfig,
+} from 'axios';
 import type { ApiRequestConfig, ApiErrorData, RequestOptions, HttpMethod } from './types';
 import { ApiError } from './types';
 import { tokenStorage } from './storage';
@@ -39,6 +44,23 @@ const processQueue = (error: ApiError | null, token: string | null = null) => {
     }
   });
   failedQueue = [];
+};
+
+// O contexto de autenticação registra aqui o que fazer quando o servidor recusa o
+// token e ele não pode ser renovado (sessão vencida ou de outro servidor): apagar a
+// sessão guardada e voltar ao login. Sem isso a tela ficava presa com erro de carga.
+let authFailureHandler: (() => void) | null = null;
+
+export const setAuthFailureHandler = (handler: (() => void) | null) => {
+  authFailureHandler = handler;
+};
+
+const notifyAuthFailure = () => {
+  try {
+    authFailureHandler?.();
+  } catch (error) {
+    console.warn('Auth failure handler failed:', error);
+  }
 };
 
 // ============================================================================
@@ -117,8 +139,9 @@ const createApiClient = (): AxiosInstance => {
         // If we don't have a refresh token, just reject
         const refreshToken = await tokenStorage.getRefreshToken();
         if (!refreshToken) {
-          // Clear tokens and let the app handle the logout
+          // Clear tokens and send the user back to sign-in
           await tokenStorage.clearTokens();
+          notifyAuthFailure();
           return Promise.reject(error);
         }
 
@@ -142,9 +165,13 @@ const createApiClient = (): AxiosInstance => {
 
         try {
           // Attempt to refresh the token
-          const response = await client.post('/auth/refresh', {
-            refreshToken,
-          });
+          // skipAuth/skipErrorHandler: um 401 na própria renovação não pode cair de novo
+          // neste tratamento (ficava na fila esperando a renovação que ele mesmo bloqueava).
+          const response = await client.post(
+            '/auth/refresh',
+            { refreshToken },
+            { skipAuth: true, skipErrorHandler: true } as AxiosRequestConfig
+          );
 
           // Backend returns: { token, refreshToken, user, expiresIn }
           const accessToken = response.data.token;
@@ -171,8 +198,7 @@ const createApiClient = (): AxiosInstance => {
           await tokenStorage.clearTokens();
           processQueue(refreshError, null);
 
-          // Optionally trigger a logout event or redirect
-          // This is typically handled by the AuthContext
+          notifyAuthFailure();
           return Promise.reject(refreshError);
         } finally {
           isRefreshing = false;

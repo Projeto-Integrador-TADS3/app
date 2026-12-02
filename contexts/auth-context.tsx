@@ -1,9 +1,10 @@
-import { useContext, createContext, useCallback, useState, type PropsWithChildren } from 'react';
+import { useContext, createContext, useCallback, useEffect, useState, type PropsWithChildren } from 'react';
 import { useRouter } from 'expo-router';
 import { signIn as apiSignIn, signOut as apiSignOut, type SignInRequest } from '@/services/api/auth';
 import { mockAuth } from '@/services/auth/mock';
 import { useStorageState } from '@/hooks/use-storage-state';
 import { tokenStorage } from '@/services/api/storage';
+import { setAuthFailureHandler } from '@/services/api/client';
 
 const USE_MOCK_AUTH = false;
 
@@ -151,10 +152,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }, [session, setStoredSession, router]);
 
-  // Auto-signout on 401 errors from token refresh
-  // Note: Token refresh and signout handling is done by the axios interceptor in client.ts
-  // When refresh fails, tokens are cleared and the app should navigate to sign-in
-  // This effect can be enhanced with an event emitter in the future
+  // Auto-signout when the server rejects the token and it cannot be refreshed
+  // (expired session, or one issued by another server): drop the stored session
+  // and go back to sign-in instead of staying on screens that only show errors.
+  useEffect(() => {
+    setAuthFailureHandler(() => {
+      setStoredSession(null);
+      router.replace('/sign-in');
+    });
+    return () => setAuthFailureHandler(null);
+  }, [setStoredSession, router]);
 
   return (
     <AuthContext.Provider

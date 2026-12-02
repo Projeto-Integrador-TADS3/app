@@ -9,18 +9,30 @@
     "name": "Easy",
     "slug": "pi-app",
     "plugins": [
-      "expo-font"
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
     "ios": {
-      "bundleIdentifier": "com.piapp.mobile"
+      "bundleIdentifier": "com.piapp.mobile",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
+      }
     },
     "android": {
-      "package": "com.piapp.mobile",
-      "usesCleartextTraffic": true
+      "package": "com.piapp.mobile"
     },
     "extra": {
       "eas": {
