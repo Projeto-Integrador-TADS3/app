@@ -5,7 +5,6 @@ interface UIStore {
   equipmentManufacturerFilter: string | null
   showInactiveEquipments: boolean
   selectedPhotos: string[]
-  isCreateCriticalAnalysisOpen: boolean
   // Intercepta a saída de telas com alterações não salvas (ex.: formulário de equipamento)
   exitGuard: ((leave: () => void) => void) | null
 
@@ -16,8 +15,6 @@ interface UIStore {
   removePhoto: (index: number) => void
   clearPhotos: () => void
   resetFilters: () => void
-  openCreateCriticalAnalysis: () => void
-  closeCreateCriticalAnalysis: () => void
   setExitGuard: (guard: ((leave: () => void) => void) | null) => void
 }
 
@@ -26,7 +23,6 @@ export const useUIStore = create<UIStore>((set) => ({
   equipmentManufacturerFilter: null,
   showInactiveEquipments: false,
   selectedPhotos: [],
-  isCreateCriticalAnalysisOpen: false,
   exitGuard: null,
 
   setSearch: (search) => set({ equipmentSearch: search }),
@@ -49,7 +45,5 @@ export const useUIStore = create<UIStore>((set) => ({
       equipmentManufacturerFilter: null,
       showInactiveEquipments: false,
     }),
-  openCreateCriticalAnalysis: () => set({ isCreateCriticalAnalysisOpen: true }),
-  closeCreateCriticalAnalysis: () => set({ isCreateCriticalAnalysisOpen: false }),
   setExitGuard: (guard) => set({ exitGuard: guard }),
 }))

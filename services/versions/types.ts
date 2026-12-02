@@ -1,7 +1,6 @@
 export type VersionedEntityName =
   | 'Equipment'
   | 'Service'
-  | 'CriticalAnalysis'
   | 'Client'
   | 'Manufacturer'
 

@@ -1,8 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Card, useThemeColor } from "heroui-native";
-import { ActivityIndicator, RefreshControl, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { ActivityIndicator, Pressable, RefreshControl, Text, View } from "react-native";
 
 import { Container } from "@/components/container";
+import { ProposalStatusBadge } from "@/components/proposal/proposal-status-badge";
 import { useDashboardSummary } from "@/hooks/use-dashboard";
 
 function MetricTile({
@@ -29,6 +31,7 @@ function MetricTile({
 }
 
 export default function Home() {
+  const router = useRouter();
   const background = useThemeColor("background");
   const foreground = useThemeColor("foreground");
   const { data: summary, isLoading, isRefetching, refetch, isError } = useDashboardSummary();
@@ -90,9 +93,12 @@ export default function Home() {
             />
           </View>
 
-          <Text className="mb-2 mt-4 text-sm font-semibold text-foreground">
-            Propostas recentes
-          </Text>
+          <View className="mb-2 mt-4 flex-row items-center justify-between">
+            <Text className="text-sm font-semibold text-foreground">Propostas recentes</Text>
+            <Pressable onPress={() => router.navigate("/(drawer)/(tabs)/proposals")} hitSlop={8}>
+              <Text className="text-sm font-medium text-primary">Ver todas</Text>
+            </Pressable>
+          </View>
           {summary.recentProposals.length === 0 ? (
             <Card variant="secondary" className="rounded-2xl border border-border p-4">
               <Text className="text-sm text-muted-foreground">Nenhuma proposta recente.</Text>
@@ -100,9 +106,10 @@ export default function Home() {
           ) : (
             <View className="gap-2">
               {summary.recentProposals.map((proposal) => (
-                <View
+                <Pressable
                   key={proposal.id}
-                  className="flex-row items-center justify-between rounded-xl border border-border bg-card px-4 py-3"
+                  onPress={() => router.push(`/(drawer)/(tabs)/proposals/${proposal.id}`)}
+                  className="flex-row items-center justify-between rounded-xl border border-border bg-card px-4 py-3 active:opacity-70"
                 >
                   <View className="flex-1 pr-3">
                     <Text className="text-sm font-medium text-foreground" numberOfLines={1}>
@@ -112,7 +119,8 @@ export default function Home() {
                       {proposal.itemsCount} itens
                     </Text>
                   </View>
-                </View>
+                  <ProposalStatusBadge status={proposal.status} />
+                </Pressable>
               ))}
             </View>
           )}

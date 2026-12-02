@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { withUniwind } from 'uniwind';
@@ -17,7 +16,6 @@ const StyledIonicons = withUniwind(Ionicons);
 const AnimatedView = Animated.createAnimatedComponent(View);
 
 export default function SignInScreen() {
-  const router = useRouter();
   const { signInWithCredentials } = useSession();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
@@ -46,10 +44,6 @@ export default function SignInScreen() {
       if (Platform.OS === 'ios') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
-
-      setTimeout(() => {
-        router.replace('/');
-      }, 500);
     } catch (error) {
       if (Platform.OS === 'ios') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);

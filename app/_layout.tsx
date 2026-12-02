@@ -1,5 +1,5 @@
 import "@/global.css";
-import { Stack } from "expo-router";
+import { Redirect, Stack, useSegments } from "expo-router";
 import { HeroUINativeProvider } from "heroui-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
@@ -33,13 +33,23 @@ function UnauthenticatedStack() {
 
 function StackLayout() {
   const { session, isLoading } = useSession();
+  const segments = useSegments();
+  const isSignInRoute = segments[0] === "sign-in";
 
   if (isLoading) {
     return <Text className="flex-1 items-center justify-center bg-background text-foreground">Carregando...</Text>;
   }
 
   if (!session) {
+    if (!isSignInRoute) {
+      return <Redirect href="/sign-in" />;
+    }
+
     return <UnauthenticatedStack />;
+  }
+
+  if (isSignInRoute) {
+    return <Redirect href="/" />;
   }
 
   return <AuthenticatedStack />;

@@ -26,13 +26,16 @@
     "ios": {
       "bundleIdentifier": "com.piapp.mobile",
       "infoPlist": {
+        "CFBundleDisplayName": "Easy",
         "NSAppTransportSecurity": {
-          "NSAllowsArbitraryLoads": true
+          "NSAllowsArbitraryLoads": true,
+          "NSAllowsLocalNetworking": true
         }
       }
     },
     "android": {
-      "package": "com.piapp.mobile"
+      "package": "com.piapp.mobile",
+      "usesCleartextTraffic": true
     },
     "extra": {
       "eas": {

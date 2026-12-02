@@ -1,10 +1,18 @@
-import { useContext, createContext, useCallback, useEffect, useState, type PropsWithChildren } from 'react';
-import { useRouter } from 'expo-router';
+import {
+  useContext,
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type PropsWithChildren,
+} from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { signIn as apiSignIn, signOut as apiSignOut, type SignInRequest } from '@/services/api/auth';
+import { onAuthFailure } from '@/services/api/client';
 import { mockAuth } from '@/services/auth/mock';
 import { useStorageState } from '@/hooks/use-storage-state';
 import { tokenStorage } from '@/services/api/storage';
-import { setAuthFailureHandler } from '@/services/api/client';
 
 const USE_MOCK_AUTH = false;
 
@@ -18,6 +26,7 @@ export type Session = {
   };
   token: string;
   refreshToken?: string;
+  expiresAt?: number;
 };
 
 type AuthContextValue = {
@@ -51,13 +60,20 @@ export function useSession() {
 }
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [[isLoading, storedSession], setStoredSession] = useStorageState('session');
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Parse session from stored value
-  const session = storedSession ? (JSON.parse(storedSession) as Session) : null;
+  const session = useMemo(() => {
+    if (!storedSession) return null;
+    try {
+      return JSON.parse(storedSession) as Session;
+    } catch {
+      console.warn('Sessão armazenada inválida, descartando.');
+      return null;
+    }
+  }, [storedSession]);
 
   /**
    * Sign in with credentials using the API
@@ -84,14 +100,19 @@ export function AuthProvider({ children }: PropsWithChildren) {
           },
           token: response.token,
           refreshToken: response.refreshToken,
+          expiresAt: response.expiresIn
+            ? Date.now() + response.expiresIn * 1000
+            : undefined,
         };
       }
 
-      // Store tokens in secure storage
       await tokenStorage.saveTokens({
         accessToken: sessionData.token,
         refreshToken: sessionData.refreshToken || '',
+        expiresAt: sessionData.expiresAt,
       });
+
+      queryClient.clear();
 
       // Store session in regular storage for easy access
       setStoredSession(JSON.stringify(sessionData));
@@ -108,6 +129,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
    * Sign in with existing session data (e.g., from OAuth)
    */
   const signIn = useCallback((sessionData: Session) => {
+    queryClient.clear();
     setStoredSession(JSON.stringify(sessionData));
 
     // Also store tokens if available
@@ -115,9 +137,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       tokenStorage.saveTokens({
         accessToken: sessionData.token,
         refreshToken: sessionData.refreshToken || '',
+        expiresAt: sessionData.expiresAt,
       }).catch(console.error);
     }
-  }, [setStoredSession]);
+  }, [setStoredSession, queryClient]);
 
   /**
    * Sign out and clear all auth data
@@ -141,27 +164,20 @@ export function AuthProvider({ children }: PropsWithChildren) {
         }
       }
 
-      // Clear local storage
       setStoredSession(null);
       await tokenStorage.clearTokens();
-
-      // Navigate to sign-in page
-      router.replace('/sign-in');
+      queryClient.clear();
     } finally {
       setIsAuthenticating(false);
     }
-  }, [session, setStoredSession, router]);
+  }, [session, setStoredSession, queryClient]);
 
-  // Auto-signout when the server rejects the token and it cannot be refreshed
-  // (expired session, or one issued by another server): drop the stored session
-  // and go back to sign-in instead of staying on screens that only show errors.
   useEffect(() => {
-    setAuthFailureHandler(() => {
+    return onAuthFailure(() => {
       setStoredSession(null);
-      router.replace('/sign-in');
+      queryClient.clear();
     });
-    return () => setAuthFailureHandler(null);
-  }, [setStoredSession, router]);
+  }, [setStoredSession, queryClient]);
 
   return (
     <AuthContext.Provider

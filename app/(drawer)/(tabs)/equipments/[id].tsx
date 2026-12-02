@@ -1,5 +1,5 @@
-import { Alert, View, Text, Pressable, ActivityIndicator } from 'react-native'
-import { useRouter, useLocalSearchParams, Stack } from 'expo-router'
+import { View, Text, ActivityIndicator } from 'react-native'
+import { useLocalSearchParams, Stack } from 'expo-router'
 import { withUniwind } from 'uniwind'
 import { Ionicons } from '@expo/vector-icons'
 import { useThemeColor } from 'heroui-native'
@@ -9,53 +9,24 @@ import { EquipmentPhotos } from '@/components/equipment/equipment-photos'
 import { HtmlViewer } from '@/components/equipment/html-viewer'
 import { ServiceCard } from '@/components/service/service-card'
 import { VersionHistory } from '@/components/equipment/version-history'
-import { useEquipment, useToggleEquipment } from '@/hooks/use-equipments'
+import { useEquipment } from '@/hooks/use-equipments'
 import { useManufacturers } from '@/hooks/use-manufacturers'
-import { useCriticalAnalyses } from '@/hooks/use-critical-analyses'
 import { useServices } from '@/hooks/use-services'
-import { useErrorToast } from '@/hooks/use-error-toast'
-import { formatHours } from '@/lib/format-hours'
 
 const StyledIonicons = withUniwind(Ionicons)
 
 export default function EquipmentDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const router = useRouter()
   const themeColorForeground = useThemeColor('foreground')
   const themeColorBackground = useThemeColor('background')
 
   const { data: equipment, isLoading } = useEquipment(id)
   const { data: services } = useServices(id)
   const { data: manufacturers } = useManufacturers()
-  const { data: criticalAnalyses } = useCriticalAnalyses()
-  const showError = useErrorToast()
-  const toggleMutation = useToggleEquipment({ onError: showError })
 
   const manufacturerName =
     equipment?.manufacturer?.name ??
     manufacturers?.find((m) => m.id === equipment?.manufacturerId)?.name
-
-  const criticalAnalysis =
-    equipment?.criticalAnalysis ??
-    criticalAnalyses?.find((a) => a.id === equipment?.criticalAnalysisId)
-
-  const handleToggle = () => {
-    if (!equipment) return
-    Alert.alert(
-      equipment.isActive ? 'Desativar equipamento?' : 'Ativar equipamento?',
-      equipment.isActive
-        ? 'Equipamentos inativos não aparecem no catálogo ativo.'
-        : 'O equipamento voltará a aparecer no catálogo.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: equipment.isActive ? 'Desativar' : 'Ativar',
-          style: equipment.isActive ? 'destructive' : 'default',
-          onPress: () => toggleMutation.mutate(id),
-        },
-      ],
-    )
-  }
 
   if (isLoading) {
     return (
@@ -105,7 +76,7 @@ export default function EquipmentDetailScreen() {
           headerStyle: { backgroundColor: themeColorBackground },
         }}
       />
-      <View className="px-4 pt-4 gap-5">
+      <View className="px-4 pt-4 pb-8 gap-5">
         {/* Header with status */}
         <View className="flex-row items-center justify-between">
           <View className="flex-1">
@@ -123,8 +94,7 @@ export default function EquipmentDetailScreen() {
               </Text>
             </View>
           ) : null}
-          <Pressable
-            onPress={handleToggle}
+          <View
             className={`px-3 py-1.5 rounded-full ${
               equipment.isActive ? 'bg-green-500/15' : 'bg-muted'
             }`}
@@ -136,20 +106,24 @@ export default function EquipmentDetailScreen() {
             >
               {equipment.isActive ? 'Ativo' : 'Inativo'}
             </Text>
-          </Pressable>
+          </View>
         </View>
 
-        {/* Requirement */}
-        {equipment.requirement ? (
-          <View className="bg-card border border-border rounded-lg p-3">
-            <Text className="text-xs text-muted-foreground mb-1">
-              Requisito
-            </Text>
-            <Text className="text-sm text-foreground">
-              {equipment.requirement}
+        {/* Type and accreditation */}
+        <View className="flex-row flex-wrap gap-2">
+          <View className="px-3 py-1.5 rounded-full bg-primary/10">
+            <Text className="text-xs font-semibold text-primary">
+              {equipment.type === 'Calibracao' ? 'Calibração' : 'Ensaio'}
             </Text>
           </View>
-        ) : null}
+          {equipment.isAccredited ? (
+            <View className="px-3 py-1.5 rounded-full bg-green-500/15">
+              <Text className="text-xs font-semibold text-green-600">
+                Acreditado · selo Anatel
+              </Text>
+            </View>
+          ) : null}
+        </View>
 
         {/* Technologies */}
         <View className="gap-2">
@@ -165,10 +139,10 @@ export default function EquipmentDetailScreen() {
                 <Text className="text-sm font-semibold text-foreground">
                   {tech.name}
                 </Text>
-                {tech.description && tech.description.replace(/<[^>]*>/g, '').trim() ? (
-                  <HtmlViewer html={tech.description} />
+                {tech.scope && tech.scope.replace(/<[^>]*>/g, '').trim() ? (
+                  <HtmlViewer html={tech.scope} />
                 ) : (
-                  <Text className="text-xs text-muted-foreground">Sem descrição</Text>
+                  <Text className="text-xs text-muted-foreground">Sem escopo descrito</Text>
                 )}
               </View>
             ))
@@ -179,30 +153,6 @@ export default function EquipmentDetailScreen() {
           )}
         </View>
 
-        {/* Critical analysis */}
-        {criticalAnalysis ? (
-          <View className="bg-card border border-border rounded-lg p-3 gap-1">
-            <Text className="text-xs text-muted-foreground">
-              Análise crítica — {criticalAnalysis.title}
-            </Text>
-            <Text className="text-xs text-muted-foreground">
-              Engenheiro: {formatHours(criticalAnalysis.engineerHours)} · Técnico:{' '}
-              {formatHours(criticalAnalysis.technicianHours)}
-            </Text>
-            <HtmlViewer html={criticalAnalysis.content} />
-          </View>
-        ) : null}
-
-        {/* Scope */}
-        {equipment.scope ? (
-          <View className="bg-card border border-border rounded-lg p-3">
-            <Text className="text-xs text-muted-foreground mb-1">
-              Escopo técnico
-            </Text>
-            <HtmlViewer html={equipment.scope} />
-          </View>
-        ) : null}
-
         {/* Photos */}
         <EquipmentPhotos photos={equipment.photos} />
 
@@ -212,35 +162,12 @@ export default function EquipmentDetailScreen() {
             <Text className="text-lg font-semibold text-foreground">
               Serviços ({services?.length ?? 0})
             </Text>
-            <Pressable
-              onPress={() =>
-                router.push(`/equipments/${id}/services/new` as any)
-              }
-              className="bg-primary px-3 py-1.5 rounded-lg flex-row items-center gap-1"
-            >
-              <StyledIonicons
-                name="add"
-                size={16}
-                className="text-primary-foreground"
-              />
-              <Text className="text-primary-foreground font-semibold text-xs">
-                Serviço
-              </Text>
-            </Pressable>
           </View>
 
           {services && services.length > 0 ? (
             <View className="gap-2">
               {services.map((item) => (
-                <ServiceCard
-                  key={item.id}
-                  service={item}
-                  onPress={() =>
-                    router.push(
-                      `/equipments/${id}/services/${item.id}/edit` as any,
-                    )
-                  }
-                />
+                <ServiceCard key={item.id} service={item} />
               ))}
             </View>
           ) : (
@@ -264,20 +191,6 @@ export default function EquipmentDetailScreen() {
           currentVersion={equipment.version}
         />
 
-        {/* Edit button */}
-        <Pressable
-          onPress={() => router.push(`/equipments/${id}/edit` as any)}
-          className="bg-card border border-border rounded-xl py-3 items-center mb-8"
-        >
-          <View className="flex-row items-center gap-2">
-            <StyledIonicons
-              name="create-outline"
-              size={18}
-              className="text-primary"
-            />
-            <Text className="text-primary font-semibold">Editar Equipamento</Text>
-          </View>
-        </Pressable>
       </View>
     </Container>
   )

@@ -9,9 +9,15 @@ export interface EquipmentPhoto {
 
 export interface EquipmentTechnology {
   id?: string
+  /** Tecnologia do catálogo. */
+  technologyId?: string | null
   name: string
-  description: string
+  /** Escopo desta tecnologia no equipamento (HTML). */
+  scope: string
 }
+
+/** Todo equipamento é de Ensaio ou de Calibração. */
+export type EquipmentType = 'Ensaio' | 'Calibracao'
 
 export interface Equipment {
   id: string
@@ -19,12 +25,13 @@ export interface Equipment {
   manufacturerId: string
   manufacturer?: Manufacturer
   model: string
-  /** Mínimo 1. Substitui o antigo campo `technology` (texto rico). */
+  type: EquipmentType
+  /** Acreditado: a proposta recebe o selo Anatel automaticamente. */
+  isAccredited: boolean
+  /** Equipamento de origem, quando esta instância nasceu de uma alteração feita no serviço. */
+  sourceEquipmentId?: string | null
+  /** Mínimo 1. Cada tecnologia vem do catálogo e tem o seu escopo. */
   technologies: EquipmentTechnology[]
-  requirement: string
-  scope: string
-  criticalAnalysisId: string
-  criticalAnalysis?: CriticalAnalysis
   photos: EquipmentPhoto[]
   isActive: boolean
   version?: number
@@ -34,7 +41,7 @@ export interface Equipment {
 
 export type CreateEquipmentDTO = Omit<
   Equipment,
-  'id' | 'manufacturer' | 'criticalAnalysis' | 'photos' | 'isActive' | 'version' | 'createdAt' | 'updatedAt'
+  'id' | 'manufacturer' | 'sourceEquipmentId' | 'photos' | 'isActive' | 'version' | 'createdAt' | 'updatedAt'
 > & {
   photos: Omit<EquipmentPhoto, 'id'>[]
 }
@@ -54,7 +61,15 @@ export interface EquipmentFilters {
 export interface Service {
   id: string
   equipmentId: string
-  description: string
+  equipmentName: string
+  /** Identificação do serviço: "Ensaio de {tecnologia} — {equipamento}". */
+  label: string
+  technologyId: string | null
+  technologyName: string
+  /** Equipamento acreditado: selo Anatel. */
+  isAccredited: boolean
+  engineerHours: number
+  technicianHours: number
   /** Campos de valor: omitidos pelo backend para Engenheiro. O app nunca os exibe. */
   price?: number
   basePrice?: number
@@ -69,7 +84,10 @@ export interface Service {
 }
 
 /** O app não envia campos de valor ao criar/editar serviços. */
-export type CreateServiceDTO = Pick<Service, 'description' | 'deadlineDays' | 'type'>
+export type CreateServiceDTO = Pick<
+  Service,
+  'technologyName' | 'deadlineDays' | 'type' | 'engineerHours' | 'technicianHours'
+>
 export type UpdateServiceDTO = Partial<CreateServiceDTO>
 
 // ========== Manufacturer ==========
@@ -80,24 +98,6 @@ export interface Manufacturer {
 }
 
 export type CreateManufacturerDTO = Omit<Manufacturer, 'id'>
-
-// ========== Critical Analysis ==========
-
-export interface CriticalAnalysis {
-  id: string
-  title: string
-  content: string
-  engineerHours: number
-  technicianHours: number
-  version?: number
-  createdAt?: string
-  updatedAt?: string | null
-}
-
-export type CreateCriticalAnalysisDTO = Pick<
-  CriticalAnalysis,
-  'title' | 'content' | 'engineerHours' | 'technicianHours'
->
 
 // ========== Pagination ==========
 
