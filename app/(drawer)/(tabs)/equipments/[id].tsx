@@ -11,9 +11,7 @@ import { ServiceCard } from '@/components/service/service-card'
 import { VersionHistory } from '@/components/equipment/version-history'
 import { useEquipment } from '@/hooks/use-equipments'
 import { useManufacturers } from '@/hooks/use-manufacturers'
-import { useCriticalAnalyses } from '@/hooks/use-critical-analyses'
 import { useServices } from '@/hooks/use-services'
-import { formatHours } from '@/lib/format-hours'
 
 const StyledIonicons = withUniwind(Ionicons)
 
@@ -25,15 +23,10 @@ export default function EquipmentDetailScreen() {
   const { data: equipment, isLoading } = useEquipment(id)
   const { data: services } = useServices(id)
   const { data: manufacturers } = useManufacturers()
-  const { data: criticalAnalyses } = useCriticalAnalyses()
 
   const manufacturerName =
     equipment?.manufacturer?.name ??
     manufacturers?.find((m) => m.id === equipment?.manufacturerId)?.name
-
-  const criticalAnalysis =
-    equipment?.criticalAnalysis ??
-    criticalAnalyses?.find((a) => a.id === equipment?.criticalAnalysisId)
 
   if (isLoading) {
     return (
@@ -116,17 +109,21 @@ export default function EquipmentDetailScreen() {
           </View>
         </View>
 
-        {/* Requirement */}
-        {equipment.requirement ? (
-          <View className="bg-card border border-border rounded-lg p-3">
-            <Text className="text-xs text-muted-foreground mb-1">
-              Requisito
-            </Text>
-            <Text className="text-sm text-foreground">
-              {equipment.requirement}
+        {/* Type and accreditation */}
+        <View className="flex-row flex-wrap gap-2">
+          <View className="px-3 py-1.5 rounded-full bg-primary/10">
+            <Text className="text-xs font-semibold text-primary">
+              {equipment.type === 'Calibracao' ? 'Calibração' : 'Ensaio'}
             </Text>
           </View>
-        ) : null}
+          {equipment.isAccredited ? (
+            <View className="px-3 py-1.5 rounded-full bg-green-500/15">
+              <Text className="text-xs font-semibold text-green-600">
+                Acreditado · selo Anatel
+              </Text>
+            </View>
+          ) : null}
+        </View>
 
         {/* Technologies */}
         <View className="gap-2">
@@ -142,10 +139,10 @@ export default function EquipmentDetailScreen() {
                 <Text className="text-sm font-semibold text-foreground">
                   {tech.name}
                 </Text>
-                {tech.description && tech.description.replace(/<[^>]*>/g, '').trim() ? (
-                  <HtmlViewer html={tech.description} />
+                {tech.scope && tech.scope.replace(/<[^>]*>/g, '').trim() ? (
+                  <HtmlViewer html={tech.scope} />
                 ) : (
-                  <Text className="text-xs text-muted-foreground">Sem descrição</Text>
+                  <Text className="text-xs text-muted-foreground">Sem escopo descrito</Text>
                 )}
               </View>
             ))
@@ -155,30 +152,6 @@ export default function EquipmentDetailScreen() {
             </Text>
           )}
         </View>
-
-        {/* Critical analysis */}
-        {criticalAnalysis ? (
-          <View className="bg-card border border-border rounded-lg p-3 gap-1">
-            <Text className="text-xs text-muted-foreground">
-              Análise crítica — {criticalAnalysis.title}
-            </Text>
-            <Text className="text-xs text-muted-foreground">
-              Engenheiro: {formatHours(criticalAnalysis.engineerHours)} · Técnico:{' '}
-              {formatHours(criticalAnalysis.technicianHours)}
-            </Text>
-            <HtmlViewer html={criticalAnalysis.content} />
-          </View>
-        ) : null}
-
-        {/* Scope */}
-        {equipment.scope ? (
-          <View className="bg-card border border-border rounded-lg p-3">
-            <Text className="text-xs text-muted-foreground mb-1">
-              Escopo técnico
-            </Text>
-            <HtmlViewer html={equipment.scope} />
-          </View>
-        ) : null}
 
         {/* Photos */}
         <EquipmentPhotos photos={equipment.photos} />

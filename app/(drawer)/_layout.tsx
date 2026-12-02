@@ -92,22 +92,6 @@ function DrawerLayout() {
           ),
         }}
       />
-      <Drawer.Screen
-        name="critical-analyses/index"
-        options={{
-          headerTitle: "Análises Críticas",
-          drawerLabel: ({ color, focused }) => (
-            <Text style={{ color: focused ? color : themeColorForeground }}>Análises Críticas</Text>
-          ),
-          drawerIcon: ({ size, color, focused }) => (
-            <Ionicons
-              name="shield-checkmark-outline"
-              size={size}
-              color={focused ? color : themeColorForeground}
-            />
-          ),
-        }}
-      />
     </Drawer>
   );
 }

@@ -6,11 +6,9 @@ import type {
   PaginatedResponse,
   EquipmentPhoto,
   Manufacturer,
-  CriticalAnalysis,
 } from './types'
 import type { EquipmentAdapter } from './adapter'
 import { mockManufacturers } from '@/services/manufacturer/mock'
-import { mockCriticalAnalyses } from '@/services/critical-analysis/mock'
 
 let equipments: Equipment[] = [
   {
@@ -20,14 +18,12 @@ let equipments: Equipment[] = [
     manufacturer: mockManufacturers.find((m: Manufacturer) => m.id === '1'),
     model: 'TQ-500',
     technologies: [
-      { id: 't1', name: 'Principal', description: '<p>Instrumentação Mecânica</p>' },
-      { id: 't2', name: 'Torque dinâmico', description: '<p>Medição de torque em regime dinâmico.</p>' },
+      { id: 't1', technologyId: 'c1', name: 'Torque estático', scope: '<p>Faixa de 2 a 500 Nm, resolução 0,1 Nm.</p>' },
+      { id: 't2', technologyId: 'c2', name: 'Torque dinâmico', scope: '<p>Medição de torque em regime dinâmico.</p>' },
     ],
+    type: 'Calibracao',
+    isAccredited: true,
     version: 2,
-    requirement: 'Calibração anual obrigatória',
-    scope: '<p>Torqueímetro digital com display LCD, faixa de 2 a 500 Nm, resolução 0,1 Nm.</p>',
-    criticalAnalysisId: '1',
-    criticalAnalysis: mockCriticalAnalyses.find((a: CriticalAnalysis) => a.id === '1'),
     photos: [],
     isActive: true,
     createdAt: '2026-01-15T10:00:00Z',
@@ -40,13 +36,11 @@ let equipments: Equipment[] = [
     manufacturer: mockManufacturers.find((m: Manufacturer) => m.id === '2'),
     model: 'MN-200',
     technologies: [
-      { id: 't3', name: 'Principal', description: '<p>Instrumentação de Pressão</p>' },
+      { id: 't3', technologyId: 'c3', name: 'Pressão', scope: '<p>Range 0-200 bar, classe 0,5, conexão 1/2 BSP.</p>' },
     ],
+    type: 'Calibracao',
+    isAccredited: false,
     version: 1,
-    requirement: 'Verificação semestral',
-    scope: '<p>Manômetro com range 0-200 bar, classe 0,5, conexão 1/2 BSP.</p>',
-    criticalAnalysisId: '2',
-    criticalAnalysis: mockCriticalAnalyses.find((a: CriticalAnalysis) => a.id === '2'),
     photos: [],
     isActive: true,
     createdAt: '2026-02-10T14:00:00Z',
@@ -59,13 +53,11 @@ let equipments: Equipment[] = [
     manufacturer: mockManufacturers.find((m: Manufacturer) => m.id === '3'),
     model: 'MM-8000',
     technologies: [
-      { id: 't4', name: 'Principal', description: '<p>Instrumentação Elétrica</p>' },
+      { id: 't4', technologyId: 'c4', name: 'Segurança elétrica', scope: '<p>Tensão, corrente e resistência de isolação.</p>' },
     ],
+    type: 'Ensaio',
+    isAccredited: false,
     version: 1,
-    requirement: 'Calibração trimestral',
-    scope: '<p>Multímetro digital de bancada, 6,5 dígitos, medição de Tensão/Corrente/Resistência.</p>',
-    criticalAnalysisId: '3',
-    criticalAnalysis: mockCriticalAnalyses.find((a: CriticalAnalysis) => a.id === '3'),
     photos: [],
     isActive: false,
     createdAt: '2026-03-05T09:00:00Z',
@@ -120,9 +112,6 @@ export const mockEquipmentAdapter: EquipmentAdapter = {
     const manufacturer = mockManufacturers.find(
       (m: Manufacturer) => m.id === data.manufacturerId,
     )
-    const criticalAnalysis = mockCriticalAnalyses.find(
-      (a: CriticalAnalysis) => a.id === data.criticalAnalysisId,
-    )
     const equipment: Equipment = {
       id: String(nextId++),
       name: data.name,
@@ -133,10 +122,8 @@ export const mockEquipmentAdapter: EquipmentAdapter = {
         ...t,
         id: t.id ?? `tech-${nextId}-${i}`,
       })),
-      requirement: data.requirement,
-      scope: data.scope,
-      criticalAnalysisId: data.criticalAnalysisId,
-      criticalAnalysis,
+      type: data.type,
+      isAccredited: data.isAccredited,
       photos: data.photos.map((p, index) => ({
         ...p,
         id: `photo-${nextId}-${index}`,
@@ -181,11 +168,6 @@ export const mockEquipmentAdapter: EquipmentAdapter = {
     if (data.manufacturerId) {
       updated.manufacturer = mockManufacturers.find(
         (m: Manufacturer) => m.id === data.manufacturerId,
-      )
-    }
-    if (data.criticalAnalysisId) {
-      updated.criticalAnalysis = mockCriticalAnalyses.find(
-        (a: CriticalAnalysis) => a.id === data.criticalAnalysisId,
       )
     }
     equipments[index] = updated
