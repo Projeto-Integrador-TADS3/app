@@ -7,13 +7,15 @@ import type {
   PaginatedResponse,
   EquipmentPhoto,
   EquipmentTechnology,
+  EquipmentType,
 } from './types'
 import type { EquipmentAdapter } from './adapter'
 
 type RawEquipmentTechnology = {
   id: string
+  technologyId?: string | null
   name: string
-  description: string | null
+  scope?: string | null
 }
 
 type RawEquipment = {
@@ -22,12 +24,10 @@ type RawEquipment = {
   manufacturerId: string
   manufacturerName?: string
   model: string
+  type?: number | string
+  isAccredited?: boolean
+  sourceEquipmentId?: string | null
   technologies?: RawEquipmentTechnology[]
-  /** Campo legado (texto rico), substituído por `technologies`. */
-  technology?: string
-  requirement: string
-  scope: string
-  criticalAnalysisId: string
   isActive: boolean
   version?: number
   createdAt?: string
@@ -51,15 +51,18 @@ function adaptPhoto(raw: RawEquipmentPhoto): EquipmentPhoto {
 }
 
 function adaptTechnologies(raw: RawEquipment): EquipmentTechnology[] {
-  if (raw.technologies) {
-    return raw.technologies.map((t) => ({
-      id: t.id,
-      name: t.name,
-      description: t.description ?? '',
-    }))
-  }
-  // Compatibilidade com respostas antigas que ainda trazem `technology`.
-  return raw.technology ? [{ name: 'Principal', description: raw.technology }] : []
+  return (raw.technologies ?? []).map((t) => ({
+    id: t.id,
+    technologyId: t.technologyId ?? null,
+    name: t.name,
+    scope: t.scope ?? '',
+  }))
+}
+
+const EQUIPMENT_TYPE_MAP = { Ensaio: 1, Calibracao: 2 } as const
+
+function adaptType(type: number | string | undefined): EquipmentType {
+  return type === 'Calibracao' || Number(type) === 2 ? 'Calibracao' : 'Ensaio'
 }
 
 function adaptEquipment(raw: RawEquipment & { photos?: RawEquipmentPhoto[] }): Equipment {
@@ -72,10 +75,10 @@ function adaptEquipment(raw: RawEquipment & { photos?: RawEquipmentPhoto[] }): E
       ? { id: raw.manufacturerId, name: raw.manufacturerName }
       : undefined,
     model: raw.model,
+    type: adaptType(raw.type),
+    isAccredited: Boolean(raw.isAccredited),
+    sourceEquipmentId: raw.sourceEquipmentId ?? null,
     technologies: adaptTechnologies(raw),
-    requirement: raw.requirement,
-    scope: raw.scope,
-    criticalAnalysisId: raw.criticalAnalysisId,
     isActive: raw.isActive,
     version: raw.version,
     photos: (raw.photos ?? []).map(adaptPhoto),
@@ -86,9 +89,9 @@ function adaptEquipment(raw: RawEquipment & { photos?: RawEquipmentPhoto[] }): E
 
 function toTechnologiesPayload(technologies: EquipmentTechnology[] = []) {
   return technologies.map((t) => ({
-    ...(t.id ? { id: t.id } : {}),
+    technologyId: t.technologyId ?? null,
     name: t.name.trim(),
-    description: t.description,
+    scope: t.scope,
   }))
 }
 
@@ -148,10 +151,9 @@ export const apiEquipmentAdapter: EquipmentAdapter = {
       name: data.name,
       manufacturerId: data.manufacturerId,
       model: data.model,
+      type: EQUIPMENT_TYPE_MAP[data.type],
+      isAccredited: data.isAccredited,
       technologies: toTechnologiesPayload(data.technologies),
-      requirement: data.requirement,
-      scope: data.scope,
-      criticalAnalysisId: data.criticalAnalysisId,
       isActive: true,
     })
 
@@ -175,17 +177,16 @@ export const apiEquipmentAdapter: EquipmentAdapter = {
       }
     }
 
-    // 2. PUT/JSON fields update. Tecnologias com `id` são atualizadas, sem `id`
-    // são criadas e as que não forem enviadas são removidas pelo backend.
+    // 2. PUT/JSON fields update. Tecnologia sem `technologyId` é procurada pelo nome
+    // no catálogo (e criada se não existir); as que não forem enviadas são removidas.
     // `isActive` é enviado explicitamente para não reativar um equipamento inativo.
     await put<RawEquipment>(`/equipment/${id}`, {
       name: data.name ?? current.name,
       manufacturerId: data.manufacturerId ?? current.manufacturerId,
       model: data.model ?? current.model,
+      type: EQUIPMENT_TYPE_MAP[data.type ?? current.type],
+      isAccredited: data.isAccredited ?? current.isAccredited,
       technologies: toTechnologiesPayload(data.technologies ?? current.technologies),
-      requirement: data.requirement ?? current.requirement,
-      scope: data.scope ?? current.scope,
-      criticalAnalysisId: data.criticalAnalysisId ?? current.criticalAnalysisId,
       isActive: current.isActive,
     })
 

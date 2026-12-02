@@ -8,7 +8,13 @@ const SERVICE_TYPE_REVERSE = { 1: 'Interno', 2: 'Externo' } as const
 type ServiceResponse = {
   id: string
   equipmentId: string
-  description: string
+  equipmentName?: string
+  label?: string
+  technologyId?: string | null
+  technologyName?: string
+  isAccredited?: boolean
+  engineerHours?: number
+  technicianHours?: number
   deadlineDays: number
   type: number | string
   version?: number
@@ -28,7 +34,13 @@ function mapService(svc: ServiceResponse): Service {
   return {
     id: svc.id,
     equipmentId: svc.equipmentId,
-    description: svc.description,
+    equipmentName: svc.equipmentName ?? '',
+    label: svc.label ?? '',
+    technologyId: svc.technologyId ?? null,
+    technologyName: svc.technologyName ?? '',
+    isAccredited: Boolean(svc.isAccredited),
+    engineerHours: svc.engineerHours ?? 0,
+    technicianHours: svc.technicianHours ?? 0,
     deadlineDays: svc.deadlineDays,
     type: mapType(svc.type),
     version: svc.version,
@@ -51,9 +63,11 @@ export const apiServiceAdapter: ServiceAdapter = {
   async create(equipmentId: string, data: CreateServiceDTO): Promise<Service> {
     const response = await post<ServiceResponse>('/services', {
       equipmentId,
-      description: data.description,
+      technologyName: data.technologyName,
       deadlineDays: data.deadlineDays,
       type: SERVICE_TYPE_MAP[data.type],
+      engineerHours: data.engineerHours,
+      technicianHours: data.technicianHours,
     })
     return mapService(response)
   },
@@ -61,7 +75,9 @@ export const apiServiceAdapter: ServiceAdapter = {
   async update(id: string, data: UpdateServiceDTO): Promise<Service> {
     // Sem campos de valor: o app nunca envia preço.
     const body: Record<string, unknown> = {}
-    if (data.description !== undefined) body.description = data.description
+    if (data.technologyName !== undefined) body.technologyName = data.technologyName
+    if (data.engineerHours !== undefined) body.engineerHours = data.engineerHours
+    if (data.technicianHours !== undefined) body.technicianHours = data.technicianHours
     if (data.deadlineDays !== undefined) body.deadlineDays = data.deadlineDays
     if (data.type) body.type = SERVICE_TYPE_MAP[data.type]
     const response = await put<ServiceResponse>(`/services/${id}`, body)

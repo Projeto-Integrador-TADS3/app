@@ -4,6 +4,7 @@ import { withUniwind } from 'uniwind'
 import { Ionicons } from '@expo/vector-icons'
 
 import type { Service } from '@/services/equipment'
+import { formatHours } from '@/lib/format-hours'
 
 const StyledIonicons = withUniwind(Ionicons)
 
@@ -21,9 +22,9 @@ export function ServiceCard({ service, onPress }: Props) {
       className="bg-card border border-border rounded-xl p-4 gap-2"
     >
       <Text className="text-sm font-medium text-foreground" numberOfLines={2}>
-        {service.description}
+        {service.label || service.technologyName}
       </Text>
-      <View className="flex-row items-center gap-3">
+      <View className="flex-row flex-wrap items-center gap-3">
         {/* Type badge */}
         <View
           className={cn(
@@ -52,6 +53,20 @@ export function ServiceCard({ service, onPress }: Props) {
             {service.deadlineDays} dia{service.deadlineDays !== 1 ? 's' : ''}
           </Text>
         </View>
+
+        {/* Hours */}
+        <View className="flex-row items-center gap-1">
+          <StyledIonicons name="construct-outline" size={14} className="text-muted-foreground" />
+          <Text className="text-xs text-muted-foreground">
+            Eng. {formatHours(service.engineerHours)} · Téc. {formatHours(service.technicianHours)}
+          </Text>
+        </View>
+
+        {service.isAccredited ? (
+          <View className="px-2.5 py-0.5 rounded-full bg-green-500/15">
+            <Text className="text-xs font-semibold text-green-600">Anatel</Text>
+          </View>
+        ) : null}
       </View>
     </Pressable>
   )
